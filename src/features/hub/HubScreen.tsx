@@ -5,17 +5,20 @@ import {
   Clock,
   Info,
   Play,
+  RefreshCw,
   Sparkles,
   Trash2,
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { checkForAppUpdate } from '../../core/pwa.ts';
 import { getInitials } from '../../core/storage.ts';
 import type { GameDefinition, Player } from '../../core/types.ts';
 import { APP_STAGE_LABEL, APP_VERSION } from '../../core/version.ts';
 import type { SavedGameSession } from '../../engine/sessionStore.tsx';
 import { evaluatePlayerReadiness, GAME_REGISTRY } from '../../games/registry.ts';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog.tsx';
+import { useToast } from '../../shared/components/Toast.tsx';
 
 interface HubScreenProps {
   activePlayers: Player[];
@@ -40,7 +43,23 @@ export function HubScreen({
   onDiscardSession,
   onSelectGame,
 }: HubScreenProps) {
+  const { showToast } = useToast();
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+
+  const handleCheckUpdate = async () => {
+    setCheckingUpdate(true);
+    const result = await checkForAppUpdate();
+    setCheckingUpdate(false);
+
+    if (result === 'updating') {
+      showToast('Загружаем обновление…', { durationMs: 4000 });
+    } else if (result === 'up_to_date') {
+      showToast(`Установлена последняя версия ${APP_VERSION}`);
+    } else {
+      showToast('Обновление проверяется в браузере');
+    }
+  };
 
   return (
     <div className="screen-stack">
@@ -206,9 +225,21 @@ export function HubScreen({
         </p>
       </section>
 
-      <p className="app-version-note" id="app-version-label">
-        Версия {APP_VERSION} · {APP_STAGE_LABEL} · Работает оффлайн
-      </p>
+      <div className="version-footer">
+        <p className="app-version-note" id="app-version-label">
+          Версия {APP_VERSION} · {APP_STAGE_LABEL} · Работает оффлайн
+        </p>
+        <button
+          type="button"
+          id="check-update-btn"
+          className="version-check-btn"
+          disabled={checkingUpdate}
+          onClick={() => void handleCheckUpdate()}
+        >
+          <RefreshCw size={13} aria-hidden="true" />
+          <span>{checkingUpdate ? 'Проверяем…' : 'Проверить обновление'}</span>
+        </button>
+      </div>
 
       <ConfirmDialog
         open={confirmDiscardOpen}

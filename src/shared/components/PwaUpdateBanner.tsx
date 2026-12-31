@@ -1,26 +1,25 @@
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { registerSW } from 'virtual:pwa-register';
+import { applyAppUpdate, initPwaUpdater } from '../../core/pwa.ts';
+import { useSession } from '../../engine/sessionStore.tsx';
 
 export function PwaUpdateBanner() {
+  const { activeSession } = useSession();
   const [updateAvailable, setUpdateAvailable] = useState(false);
-  const updateSwRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
+  const hasSessionRef = useRef(activeSession !== null);
 
   useEffect(() => {
-    try {
-      const updateSW = registerSW({
-        immediate: false,
-        onNeedRefresh() {
-          setUpdateAvailable(true);
-        },
-        onRegisterError() {
-          // Ignore registration errors in dev or unsupported WebViews
-        },
-      });
-      updateSwRef.current = updateSW;
-    } catch {
-      // Safe fallback when SW API is unavailable
-    }
+    hasSessionRef.current = activeSession !== null;
+  }, [activeSession]);
+
+  useEffect(() => {
+    return initPwaUpdater(() => {
+      if (!hasSessionRef.current) {
+        window.location.reload();
+        return;
+      }
+      setUpdateAvailable(true);
+    });
   }, []);
 
   if (!updateAvailable) return null;
@@ -33,7 +32,7 @@ export function PwaUpdateBanner() {
         id="pwa-update-btn"
         className="btn btn-primary btn-compact"
         onClick={() => {
-          void updateSwRef.current?.(true);
+          void applyAppUpdate();
         }}
       >
         <RefreshCw size={15} aria-hidden="true" />
