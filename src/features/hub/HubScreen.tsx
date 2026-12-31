@@ -4,30 +4,44 @@ import {
   CheckCircle2,
   Clock,
   Info,
+  Play,
   Sparkles,
+  Trash2,
   Users,
 } from 'lucide-react';
+import { useState } from 'react';
 import { getInitials } from '../../core/storage.ts';
 import type { GameDefinition, Player } from '../../core/types.ts';
+import { APP_STAGE_LABEL, APP_VERSION } from '../../core/version.ts';
+import type { SavedGameSession } from '../../engine/sessionStore.tsx';
 import { evaluatePlayerReadiness, GAME_REGISTRY } from '../../games/registry.ts';
+import { ConfirmDialog } from '../../shared/components/ConfirmDialog.tsx';
 
 interface HubScreenProps {
   activePlayers: Player[];
+  activeSession: SavedGameSession | null;
   currentTurnPlayer: Player | null;
   currentTurnRound: number;
   onOpenPlayers: () => void;
   onOpenTurnOrder: () => void;
+  onResumeSession: (session: SavedGameSession) => void;
+  onDiscardSession: () => void;
   onSelectGame: (game: GameDefinition) => void;
 }
 
 export function HubScreen({
   activePlayers,
+  activeSession,
   currentTurnPlayer,
   currentTurnRound,
   onOpenPlayers,
   onOpenTurnOrder,
+  onResumeSession,
+  onDiscardSession,
   onSelectGame,
 }: HubScreenProps) {
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+
   return (
     <div className="screen-stack">
       <section className="screen-intro">
@@ -36,6 +50,39 @@ export function HubScreen({
           Один телефон для всей компании — без интернета, рекламы и лишней суеты.
         </p>
       </section>
+
+      {activeSession && (
+        <section className="surface-card session-resume-card" id="hub-resume-session-card" aria-label="Незавершённая партия">
+          <div className="session-resume-copy">
+            <span className="turn-shortcut-eyebrow">Незавершённая партия</span>
+            <h2 className="session-resume-title">{activeSession.gameTitle}</h2>
+            <p className="screen-subtitle" style={{ fontSize: '0.84rem' }}>
+              {activeSession.phaseLabel}
+            </p>
+          </div>
+          <div className="session-resume-actions">
+            <button
+              type="button"
+              id="hub-resume-session-btn"
+              className="btn btn-primary btn-compact"
+              onClick={() => onResumeSession(activeSession)}
+            >
+              <Play size={15} aria-hidden="true" />
+              <span>Продолжить</span>
+            </button>
+            <button
+              type="button"
+              id="hub-discard-session-btn"
+              className="icon-btn icon-btn-danger"
+              aria-label="Сбросить незавершённую партию"
+              title="Сбросить"
+              onClick={() => setConfirmDiscardOpen(true)}
+            >
+              <Trash2 size={17} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="surface-card company-strip" aria-label="Участники за столом">
         <div className="company-strip-head">
@@ -54,7 +101,7 @@ export function HubScreen({
 
         {activePlayers.length === 0 ? (
           <p className="screen-subtitle">
-            Добавьте имена участников, чтобы сразу проверять готовность игр и запускать очередь хода.
+            Добавьте имена участников, чтобы сразу проверять готовность игр и запускать инструменты стола.
           </p>
         ) : (
           <div className="avatar-row">
@@ -158,6 +205,23 @@ export function HubScreen({
           «Фальшивый художник», «Контакт» и другие семейные игры.
         </p>
       </section>
+
+      <p className="app-version-note" id="app-version-label">
+        Версия {APP_VERSION} · {APP_STAGE_LABEL} · Работает оффлайн
+      </p>
+
+      <ConfirmDialog
+        open={confirmDiscardOpen}
+        title="Сбросить сохранённую партию?"
+        description={`Прогресс «${activeSession?.gameTitle ?? ''}» будет очищен. Участники и компании останутся на месте.`}
+        confirmLabel="Сбросить"
+        danger
+        onCancel={() => setConfirmDiscardOpen(false)}
+        onConfirm={() => {
+          setConfirmDiscardOpen(false);
+          onDiscardSession();
+        }}
+      />
     </div>
   );
 }

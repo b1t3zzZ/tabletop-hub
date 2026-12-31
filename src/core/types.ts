@@ -1,6 +1,8 @@
 export type ThemeId = 'hub' | 'mafia' | 'bunker';
 
-export type AppRoute = 'hub' | 'players' | 'turnOrder' | 'gamePreview';
+export type AppRoute = 'hub' | 'players' | 'tools' | 'gamePreview';
+
+export type ToolTab = 'turnOrder' | 'timer' | 'voting' | 'voice';
 
 export interface Player {
   id: string;

@@ -20,9 +20,15 @@ import { useTurnOrder } from '../../stores/turnOrderStore.tsx';
 interface TurnOrderScreenProps {
   activePlayers: Player[];
   onOpenPlayers: () => void;
+  embedded?: boolean;
 }
 
-export function TurnOrderScreen({ activePlayers, onOpenPlayers }: TurnOrderScreenProps) {
+export function TurnOrderScreen({
+  activePlayers,
+  onOpenPlayers,
+  embedded = false,
+}: TurnOrderScreenProps) {
+  const Heading = embedded ? 'h2' : 'h1';
   const {
     state,
     hasActiveOrder,
@@ -133,9 +139,9 @@ export function TurnOrderScreen({ activePlayers, onOpenPlayers }: TurnOrderScree
     return (
       <div className="screen-stack">
         <section className="screen-intro">
-          <h1>Определитель хода</h1>
+          <Heading>Определитель хода</Heading>
           <p className="screen-subtitle">
-            Пригодится и для «Мафии», и для «Бункера», и даже для «Дурака» или «Верю — не верю».
+            Пригодится для «Бункера», «Дурака» или «Верю — не верю» — а в «Мафии» роли просыпаются по очереди (Мафия → Шериф → Доктор).
           </p>
         </section>
 
@@ -166,7 +172,7 @@ export function TurnOrderScreen({ activePlayers, onOpenPlayers }: TurnOrderScree
     return (
       <div className="screen-stack">
         <section className="screen-intro">
-          <h1>Выбираем первого…</h1>
+          <Heading>Выбираем первого…</Heading>
           <p className="screen-subtitle">Секундочку, крутим жребий по кругу.</p>
         </section>
 
@@ -206,7 +212,7 @@ export function TurnOrderScreen({ activePlayers, onOpenPlayers }: TurnOrderScree
     return (
       <div className="screen-stack">
         <section className="screen-intro">
-          <h1>Определитель хода</h1>
+          <Heading>Определитель хода</Heading>
           <p className="screen-subtitle">
             Выберите направление и способ жеребьёвки для {activePlayers.length} участников за столом.
           </p>
@@ -296,7 +302,7 @@ export function TurnOrderScreen({ activePlayers, onOpenPlayers }: TurnOrderScree
   return (
     <div className="screen-stack">
       <section className="screen-intro">
-        <h1>Очередь хода</h1>
+        <Heading>Очередь хода</Heading>
         <p className="screen-subtitle">
           Нажмите на любого игрока в списке ниже, чтобы перейти к нему или отметить пропуск хода.
         </p>

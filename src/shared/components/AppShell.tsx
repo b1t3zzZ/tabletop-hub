@@ -1,13 +1,14 @@
-import { ArrowLeft, Dices, Gamepad2, ListOrdered, Users } from 'lucide-react';
+import { ArrowLeft, Dices, Gamepad2, Users, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTheme } from '../../core/theme.tsx';
 import type { AppRoute } from '../../core/types.ts';
+import { PwaUpdateBanner } from './PwaUpdateBanner.tsx';
 
 interface AppShellProps {
   route: AppRoute;
   title: string;
   activePlayerCount: number;
-  hasActiveTurnOrder: boolean;
+  hasToolsBadge: boolean;
   onNavigate: (route: AppRoute) => void;
   onBack?: () => void;
   children: ReactNode;
@@ -17,7 +18,7 @@ export function AppShell({
   route,
   title,
   activePlayerCount,
-  hasActiveTurnOrder,
+  hasToolsBadge,
   onNavigate,
   onBack,
   children,
@@ -44,7 +45,10 @@ export function AppShell({
               <span className="brand-mark" aria-hidden="true">
                 <Dices size={18} />
               </span>
-              <span className="top-bar-title">{title}</span>
+              <span className="top-bar-title">
+                <span className="brand-title-full">{title}</span>
+                <span className="brand-title-short">Стол</span>
+              </span>
             </>
           )}
         </div>
@@ -74,6 +78,8 @@ export function AppShell({
         </div>
       </header>
 
+      <PwaUpdateBanner />
+
       <main className={`main-content ${isSubScreen ? 'no-bottom-nav' : ''}`}>
         {children}
       </main>
@@ -102,14 +108,14 @@ export function AppShell({
           </button>
           <button
             type="button"
-            id="nav-turn-order"
+            id="nav-tools"
             className="nav-item"
-            aria-current={route === 'turnOrder' ? 'page' : undefined}
-            onClick={() => onNavigate('turnOrder')}
+            aria-current={route === 'tools' ? 'page' : undefined}
+            onClick={() => onNavigate('tools')}
           >
-            <ListOrdered size={21} aria-hidden="true" />
-            <span>Очередь</span>
-            {hasActiveTurnOrder && <span className="nav-item-dot" aria-hidden="true" />}
+            <Wrench size={21} aria-hidden="true" />
+            <span>Инструменты</span>
+            {hasToolsBadge && <span className="nav-item-dot" aria-hidden="true" />}
           </button>
         </nav>
       )}

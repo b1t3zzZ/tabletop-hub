@@ -1409,3 +1409,683 @@ html[data-theme='bunker'] .preview-kicker {
   gap: 0.5rem;
   margin-top: 0.25rem;
 }
+
+/* Stage 2: Responsive header title on narrow Large-Text screens */
+.brand-title-short {
+  display: none;
+}
+
+@media (max-width: 390px) {
+  html[data-text-size='large'] .brand-title-full {
+    display: none;
+  }
+
+  html[data-text-size='large'] .brand-title-short {
+    display: inline;
+  }
+}
+
+/* PWA Update Banner */
+.pwa-update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin: 0.6rem var(--space-4) 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.app-version-note {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  padding-top: 0.25rem;
+}
+
+/* Session resume card on Hub */
+.session-resume-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.session-resume-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.session-resume-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.session-resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+/* Tools 2x2 tab bar (fits 360px + Large Text cleanly) */
+.tools-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.tools-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--touch-compact);
+  padding: 0.5rem 0.55rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all 140ms var(--ease-out);
+}
+
+.tools-tab-btn:hover {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+
+.tools-tab-btn[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+}
+
+/* PassDeviceGuard curtain */
+.curtain-card,
+.curtain-revealed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.curtain-top-row,
+.curtain-revealed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.curtain-lock-pill {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.curtain-owner-pill {
+  color: var(--text);
+}
+
+.avatar-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.curtain-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: var(--space-3) 0;
+}
+
+.curtain-player-name {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.curtain-instruction {
+  max-width: 24ch;
+}
+
+.curtain-subtitle-note {
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.curtain-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.curtain-hold-btn {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.curtain-hold-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+  transition: width 40ms linear;
+}
+
+.curtain-hold-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.curtain-hold-hint {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+}
+
+.curtain-revealed-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+/* GameTimer */
+.timer-card,
+.timer-disabled-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.timer-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.timer-ring-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.25rem auto;
+}
+
+.timer-svg {
+  transform: rotate(-90deg);
+}
+
+.timer-progress-circle {
+  transition: stroke-dashoffset 220ms linear, stroke 200ms var(--ease-out);
+}
+
+.timer-readout-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.15rem;
+}
+
+.timer-digits {
+  font-family: var(--font-mono);
+  font-size: 1.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.timer-compact .timer-digits {
+  font-size: 1.18rem;
+}
+
+.timer-status-text {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.timer-warning .timer-digits,
+.timer-warning .timer-status-text {
+  color: var(--warning);
+}
+
+.timer-finished .timer-digits,
+.timer-finished .timer-status-text {
+  color: #f09595;
+}
+
+.timer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.preset-pill {
+  min-height: 2.3rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 140ms var(--ease-out);
+}
+
+.preset-pill[aria-pressed='true'],
+.preset-pill-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+}
+
+.timer-fine-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.timer-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.timer-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+/* VotingFlow */
+.vote-live-card,
+.vote-results-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vote-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.live-submode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.vote-secret-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vote-option-list,
+.vote-tally-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vote-option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3.15rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.vote-option-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.vote-option-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+.vote-option-immune {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.vote-option-abstain {
+  justify-content: center;
+  color: var(--text-muted);
+  font-weight: 700;
+  background: var(--surface-soft);
+}
+
+.vote-option-abstain.vote-option-selected {
+  color: var(--accent);
+}
+
+.vote-option-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.vote-option-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.immune-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--secondary-soft);
+  color: var(--secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tally-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.tally-row-muted {
+  background: var(--surface-soft);
+}
+
+.tally-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.tally-btn {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.tally-num {
+  min-width: 1.8rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vote-outcome-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0;
+}
+
+.vote-outcome-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.vote-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vote-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.vote-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.vote-bar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vote-bar-count {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vote-bar-track {
+  width: 100%;
+  height: 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.vote-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--text-subtle);
+  transition: width 260ms var(--ease-out);
+}
+
+.vote-bar-row-leader .vote-bar-fill {
+  background: var(--accent);
+}
+
+.vote-result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+/* Immunity quick chips in standalone Voting */
+.immunity-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.immunity-bar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.chip-btn-active {
+  background: var(--secondary-soft);
+  color: var(--secondary);
+  border-color: color-mix(in srgb, var(--secondary) 44%, transparent);
+}
+
+/* Audio settings & voice samples */
+.audio-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.setting-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.setting-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.setting-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.setting-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--touch-compact);
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.toggle-pill-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+}
+
+.voice-sample-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.demo-secret-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.demo-secret-role {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* Stage 2 polish: clean session card stacking, collapsible immunity header, non-wrapping timer toggle */
+.session-resume-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+
+.session-resume-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.session-resume-actions .btn-primary {
+  flex: 1;
+}
+
+.immunity-disclosure-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  min-height: 2rem;
+}
+
+.timer-header-row .text-link-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

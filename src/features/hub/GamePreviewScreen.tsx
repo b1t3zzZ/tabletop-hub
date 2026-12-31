@@ -3,25 +3,26 @@ import {
   CheckCircle2,
   Clock,
   Info,
-  ListOrdered,
   Sparkles,
   Users,
+  Volume2,
+  Wrench,
 } from 'lucide-react';
-import type { GameDefinition } from '../../core/types.ts';
+import type { GameDefinition, ToolTab } from '../../core/types.ts';
 import { evaluatePlayerReadiness } from '../../games/registry.ts';
 
 interface GamePreviewScreenProps {
   game: GameDefinition;
   activePlayerCount: number;
   onOpenPlayers: () => void;
-  onOpenTurnOrder: () => void;
+  onOpenTool: (tab: ToolTab) => void;
 }
 
 export function GamePreviewScreen({
   game,
   activePlayerCount,
   onOpenPlayers,
-  onOpenTurnOrder,
+  onOpenTool,
 }: GamePreviewScreenProps) {
   const readiness = evaluatePlayerReadiness(game, activePlayerCount);
   const ReadinessIcon =
@@ -30,6 +31,8 @@ export function GamePreviewScreen({
       : readiness.status === 'too_few'
         ? AlertCircle
         : Info;
+
+  const isMafia = game.id === 'mafia';
 
   return (
     <div className="screen-stack">
@@ -86,18 +89,27 @@ export function GamePreviewScreen({
 
       <section className="surface-subtle" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         <p className="screen-subtitle">
-          Оформление переключилось на тему игры — так она будет выглядеть во время партии.
-          Сам игровой процесс откроется на шаге «{game.stageLabel ?? 'следующий этап'}»,
-          а пока можно выбрать, кто ходит первым.
+          {isMafia
+            ? 'Оформление переключилось на тему «Мафии». Сама партия появится на Этапе 3 — а пока можно проверить озвучку фраз ночи (Мафия → Шериф → Доктор), шторку ролей и голосование.'
+            : 'Оформление переключилось на тему «Бункера». Сама партия появится на Этапе 4 — а пока можно проверить очередь хода, таймер обсуждения и голосование.'}
         </p>
         <button
           type="button"
-          id="preview-open-turn-order-btn"
+          id="preview-open-tool-btn"
           className="btn btn-secondary btn-full"
-          onClick={onOpenTurnOrder}
+          onClick={() => onOpenTool(isMafia ? 'voice' : 'turnOrder')}
         >
-          <ListOrdered size={18} aria-hidden="true" />
-          <span>Открыть определитель хода</span>
+          {isMafia ? (
+            <>
+              <Volume2 size={18} aria-hidden="true" />
+              <span>Проверить озвучку и шторку</span>
+            </>
+          ) : (
+            <>
+              <Wrench size={18} aria-hidden="true" />
+              <span>Открыть инструменты стола</span>
+            </>
+          )}
         </button>
       </section>
     </div>

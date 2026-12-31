@@ -3,6 +3,8 @@ export const STORAGE_KEYS = {
   groups: 'tabletop_hub:groups:v1',
   turnOrder: 'tabletop_hub:turn_order:v1',
   largeText: 'tabletop_hub:text_size:v1',
+  audio: 'tabletop_hub:audio:v1',
+  activeSession: 'tabletop_hub:active_session:v1',
 } as const;
 
 export function readStorage<T>(
