@@ -2124,3 +2124,428 @@ html[data-theme='bunker'] .preview-kicker {
   opacity: 0.55;
   cursor: wait;
 }
+
+/* Stage 3: Simplified 2-tab hub & Mafia Noir styles */
+.bottom-nav-two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.hub-stack {
+  gap: 0.85rem;
+}
+
+.hub-heading {
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.session-resume-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem var(--space-4);
+  border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.compact-roster-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.8rem var(--space-4);
+  text-align: left;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.compact-roster-bar:hover {
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+}
+
+.compact-roster-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.compact-roster-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.compact-avatar-row {
+  gap: 0.25rem;
+}
+
+.avatar-overflow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 0.15rem;
+}
+
+.compact-roster-empty {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.compact-util-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--touch-primary);
+  padding: 0.75rem var(--space-4);
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.compact-util-row:hover {
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+}
+
+.compact-util-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.compact-util-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.compact-util-meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.quiet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  padding-top: 0.25rem;
+}
+
+.quiet-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--radius-sm);
+}
+
+.quiet-link-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-soft);
+}
+
+.preview-bullet {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 0.48rem;
+}
+
+/* Mafia Setup & Game Screens */
+.mafia-setup-stack {
+  gap: 0.75rem;
+}
+
+.mafia-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem var(--space-4);
+}
+
+.setup-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.setup-counter {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.timer-option-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.chip-btn-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+}
+
+.chip-btn-mafia {
+  background: rgba(158, 59, 67, 0.22);
+  color: #f0a7ad;
+  border-color: rgba(158, 59, 67, 0.5);
+}
+
+.compact-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mafia-start-cta {
+  min-height: 3.35rem;
+  font-size: 1rem;
+  margin-top: 0.15rem;
+}
+
+/* Role badges & reveals */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.role-badge-mafia {
+  background: rgba(158, 59, 67, 0.24);
+  color: #f2a7ae;
+  border-color: rgba(158, 59, 67, 0.45);
+}
+
+.role-badge-sheriff {
+  background: rgba(201, 164, 92, 0.18);
+  color: #ebd08f;
+  border-color: rgba(201, 164, 92, 0.42);
+}
+
+.role-badge-doctor {
+  background: rgba(127, 163, 132, 0.2);
+  color: #a9cfad;
+  border-color: rgba(127, 163, 132, 0.42);
+}
+
+.role-badge-special {
+  background: rgba(77, 158, 147, 0.2);
+  color: #96dbd1;
+  border-color: rgba(77, 158, 147, 0.42);
+}
+
+.role-badge-town {
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+
+.role-reveal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.65rem;
+  padding: var(--space-4) var(--space-2);
+}
+
+.role-reveal-name {
+  font-family: var(--font-display-mafia);
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.role-teammate-note {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f0a7ad;
+}
+
+/* Night Voice / Silent / Host Console */
+.night-voice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+  padding: var(--space-6) var(--space-4);
+}
+
+.night-action-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.night-action-sheet > .role-badge {
+  align-self: center;
+}
+
+.night-console-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.9rem var(--space-4);
+}
+
+.night-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.host-roles-list,
+.results-roles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.host-role-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.host-role-dead {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.host-hint {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.inspect-result-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+}
+
+.inspect-result-label {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-align: center;
+}
+
+.center-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.center-card-btn {
+  min-height: 3.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.center-card-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Victory & Chronicle */
+.mafia-victory-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: var(--space-6) var(--space-4);
+  border-color: var(--border-strong);
+}
+
+.center-reveal-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.chronicle-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.chronicle-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.chronicle-label {
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.chronicle-detail {
+  color: var(--text-muted);
+  text-align: right;
+}

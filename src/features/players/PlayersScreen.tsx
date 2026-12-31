@@ -142,23 +142,20 @@ export function PlayersScreen() {
   return (
     <div className="screen-stack">
       <section className="screen-intro">
-        <h1>Участники</h1>
-        <p className="screen-subtitle">
-          Список хранится только на этом телефоне. Порядок сверху вниз соответствует посадке по кругу.
-        </p>
+        <h1>Игроки</h1>
       </section>
 
-      <section className="surface-card" aria-label="Добавить участника">
+      <section className="surface-card" aria-label="Добавить игрока">
         <form onSubmit={handleAddSubmit} noValidate>
           <label htmlFor="player-name-input" className="sr-only">
-            Имя участника
+            Имя игрока
           </label>
           <div className="input-row">
             <input
               id="player-name-input"
               type="text"
               className="text-input"
-              placeholder="Имя (например, Аня)"
+              placeholder="Имя"
               value={nameInput}
               maxLength={MAX_PLAYER_NAME_LENGTH + 4}
               autoComplete="off"
@@ -216,11 +213,8 @@ export function PlayersScreen() {
           <div className="empty-state-icon" aria-hidden="true">
             <Users size={26} />
           </div>
-          <h2>Пока никого нет за столом</h2>
-          <p className="screen-subtitle">
-            Введите имена вручную или нажмите на быстрые кнопки выше — для «Мафии» и «Бункера»
-            нужно минимум 3 участника.
-          </p>
+          <h2>Список пуст</h2>
+          <p className="screen-subtitle">Нужно минимум 3 игрока.</p>
         </section>
       ) : (
         <>

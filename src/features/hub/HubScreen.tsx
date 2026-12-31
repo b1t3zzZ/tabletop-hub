@@ -3,10 +3,10 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Dices,
   Info,
   Play,
   RefreshCw,
-  Sparkles,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { checkForAppUpdate } from '../../core/pwa.ts';
 import { getInitials } from '../../core/storage.ts';
 import type { GameDefinition, Player } from '../../core/types.ts';
-import { APP_STAGE_LABEL, APP_VERSION } from '../../core/version.ts';
+import { APP_VERSION } from '../../core/version.ts';
 import type { SavedGameSession } from '../../engine/sessionStore.tsx';
 import { evaluatePlayerReadiness, GAME_REGISTRY } from '../../games/registry.ts';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog.tsx';
@@ -55,29 +55,26 @@ export function HubScreen({
     if (result === 'updating') {
       showToast('Загружаем обновление…', { durationMs: 4000 });
     } else if (result === 'up_to_date') {
-      showToast(`Установлена последняя версия ${APP_VERSION}`);
+      showToast(`Актуальная версия ${APP_VERSION}`);
     } else {
-      showToast('Обновление проверяется в браузере');
+      showToast('Проверка доступна в браузере');
     }
   };
 
   return (
-    <div className="screen-stack">
-      <section className="screen-intro">
-        <h1>Вечерний стол</h1>
-        <p className="screen-subtitle">
-          Один телефон для всей компании — без интернета, рекламы и лишней суеты.
-        </p>
-      </section>
+    <div className="screen-stack hub-stack">
+      <h1 className="hub-heading">Игры</h1>
 
       {activeSession && (
-        <section className="surface-card session-resume-card" id="hub-resume-session-card" aria-label="Незавершённая партия">
+        <section
+          className="surface-card session-resume-compact"
+          id="hub-resume-session-card"
+          aria-label="Незавершённая партия"
+        >
           <div className="session-resume-copy">
-            <span className="turn-shortcut-eyebrow">Незавершённая партия</span>
-            <h2 className="session-resume-title">{activeSession.gameTitle}</h2>
-            <p className="screen-subtitle" style={{ fontSize: '0.84rem' }}>
-              {activeSession.phaseLabel}
-            </p>
+            <span className="turn-shortcut-eyebrow">
+              {activeSession.gameTitle} · {activeSession.phaseLabel}
+            </span>
           </div>
           <div className="session-resume-actions">
             <button
@@ -93,7 +90,7 @@ export function HubScreen({
               type="button"
               id="hub-discard-session-btn"
               className="icon-btn icon-btn-danger"
-              aria-label="Сбросить незавершённую партию"
+              aria-label="Сбросить партию"
               title="Сбросить"
               onClick={() => setConfirmDiscardOpen(true)}
             >
@@ -103,63 +100,40 @@ export function HubScreen({
         </section>
       )}
 
-      <section className="surface-card company-strip" aria-label="Участники за столом">
-        <div className="company-strip-head">
-          <span className="company-strip-label">
-            За столом сегодня · {activePlayers.length}
-          </span>
-          <button
-            type="button"
-            id="hub-edit-players-btn"
-            className="text-link-btn"
-            onClick={onOpenPlayers}
-          >
-            {activePlayers.length > 0 ? 'Изменить' : 'Добавить'}
-          </button>
-        </div>
-
-        {activePlayers.length === 0 ? (
-          <p className="screen-subtitle">
-            Добавьте имена участников, чтобы сразу проверять готовность игр и запускать инструменты стола.
-          </p>
-        ) : (
-          <div className="avatar-row">
-            {activePlayers.map((player) => (
-              <span key={player.id} className="avatar-pill">
+      <button
+        type="button"
+        id="hub-edit-players-btn"
+        className="surface-card compact-roster-bar"
+        onClick={onOpenPlayers}
+        aria-label={`Игроки: ${activePlayers.length}. Изменить`}
+      >
+        <div className="compact-roster-left">
+          <span className="compact-roster-label">Игроки ({activePlayers.length})</span>
+          {activePlayers.length > 0 ? (
+            <div className="avatar-row compact-avatar-row">
+              {activePlayers.slice(0, 6).map((player) => (
                 <span
+                  key={player.id}
                   className="avatar-circle"
                   style={{ backgroundColor: player.color }}
+                  title={player.name}
                   aria-hidden="true"
                 >
                   {getInitials(player.name)}
                 </span>
-                <span className="avatar-pill-name">{player.name}</span>
-              </span>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+              {activePlayers.length > 6 && (
+                <span className="avatar-overflow">+{activePlayers.length - 6}</span>
+              )}
+            </div>
+          ) : (
+            <span className="compact-roster-empty">Добавить</span>
+          )}
+        </div>
+        <ArrowRight size={17} aria-hidden="true" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+      </button>
 
-      {currentTurnPlayer && (
-        <button
-          type="button"
-          id="hub-turn-shortcut"
-          className="turn-shortcut"
-          onClick={onOpenTurnOrder}
-        >
-          <div className="turn-shortcut-copy">
-            <span className="turn-shortcut-eyebrow">
-              Активная очередь · Раунд {currentTurnRound}
-            </span>
-            <span className="turn-shortcut-name">
-              Сейчас ходит: {currentTurnPlayer.name}
-            </span>
-          </div>
-          <ArrowRight size={20} aria-hidden="true" />
-        </button>
-      )}
-
-      <section className="games-list" aria-label="Выбор игры">
+      <section className="games-list" aria-label="Список игр">
         {GAME_REGISTRY.map((game) => {
           const readiness = evaluatePlayerReadiness(game, activePlayers.length);
           const ReadinessIcon =
@@ -187,29 +161,27 @@ export function HubScreen({
                 )}
               </div>
 
-              <p className="game-card-desc">{game.description}</p>
-
               <div className="game-card-meta">
                 <span className="game-card-meta-item">
-                  <Users size={15} aria-hidden="true" />
+                  <Users size={14} aria-hidden="true" />
                   <span>
-                    {game.minPlayers}–{game.recommendedMaxPlayers}+ чел.
+                    {game.minPlayers}–{game.recommendedMaxPlayers}+
                   </span>
                 </span>
                 <span className="game-card-meta-item">
-                  <Clock size={15} aria-hidden="true" />
+                  <Clock size={14} aria-hidden="true" />
                   <span>{game.durationLabel}</span>
                 </span>
               </div>
 
               <div className="game-card-foot">
                 <span className={`readiness-text readiness-${readiness.status}`}>
-                  <ReadinessIcon size={16} aria-hidden="true" />
+                  <ReadinessIcon size={15} aria-hidden="true" />
                   <span>{readiness.label}</span>
                 </span>
                 <span className="game-card-arrow">
-                  <span>Открыть</span>
-                  <ArrowRight size={16} aria-hidden="true" />
+                  <span>{game.status === 'ready' ? 'Играть' : 'Открыть'}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
                 </span>
               </div>
             </button>
@@ -217,34 +189,42 @@ export function HubScreen({
         })}
       </section>
 
-      <section className="surface-subtle future-games-note" aria-label="Планы развития">
-        <Sparkles size={18} aria-hidden="true" style={{ color: 'var(--accent)', flexShrink: 0, marginTop: '0.1rem' }} />
-        <p>
-          Платформа модульная: после «Мафии» и «Бункера» сюда легко добавятся «Шпион»,
-          «Фальшивый художник», «Контакт» и другие семейные игры.
-        </p>
-      </section>
+      <button
+        type="button"
+        id="hub-turn-order-btn"
+        className="surface-subtle compact-util-row"
+        onClick={onOpenTurnOrder}
+      >
+        <span className="compact-util-left">
+          <Dices size={18} aria-hidden="true" style={{ color: 'var(--accent)' }} />
+          <span className="compact-util-title">Жеребьёвка хода</span>
+        </span>
+        <span className="compact-util-meta">
+          {currentTurnPlayer
+            ? `${currentTurnPlayer.name} · Р${currentTurnRound}`
+            : 'Кто первый'}
+        </span>
+      </button>
 
-      <div className="version-footer">
-        <p className="app-version-note" id="app-version-label">
-          Версия {APP_VERSION} · {APP_STAGE_LABEL} · Работает оффлайн
-        </p>
+      <footer className="quiet-footer">
+        <span id="app-version-label">v{APP_VERSION}</span>
+        <span aria-hidden="true">·</span>
         <button
           type="button"
           id="check-update-btn"
-          className="version-check-btn"
+          className="quiet-link-btn"
           disabled={checkingUpdate}
           onClick={() => void handleCheckUpdate()}
         >
-          <RefreshCw size={13} aria-hidden="true" />
-          <span>{checkingUpdate ? 'Проверяем…' : 'Проверить обновление'}</span>
+          <RefreshCw size={12} aria-hidden="true" />
+          <span>{checkingUpdate ? 'Проверка…' : 'Обновить'}</span>
         </button>
-      </div>
+      </footer>
 
       <ConfirmDialog
         open={confirmDiscardOpen}
-        title="Сбросить сохранённую партию?"
-        description={`Прогресс «${activeSession?.gameTitle ?? ''}» будет очищен. Участники и компании останутся на месте.`}
+        title="Сбросить партию?"
+        description={`«${activeSession?.gameTitle ?? ''}» закроется. Игроки останутся.`}
         confirmLabel="Сбросить"
         danger
         onCancel={() => setConfirmDiscardOpen(false)}

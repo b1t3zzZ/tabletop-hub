@@ -139,21 +139,14 @@ export function TurnOrderScreen({
     return (
       <div className="screen-stack">
         <section className="screen-intro">
-          <Heading>Определитель хода</Heading>
-          <p className="screen-subtitle">
-            Пригодится для «Бункера», «Дурака» или «Верю — не верю» — а в «Мафии» роли просыпаются по очереди (Мафия → Шериф → Доктор).
-          </p>
+          <Heading>Жеребьёвка хода</Heading>
         </section>
 
-        <section className="surface-card empty-state" aria-label="Недостаточно участников">
+        <section className="surface-card empty-state" aria-label="Недостаточно игроков">
           <div className="empty-state-icon" aria-hidden="true">
             <Dices size={26} />
           </div>
-          <h2>Нужно минимум 2 участника</h2>
-          <p className="screen-subtitle">
-            Сейчас за столом {activePlayers.length}. Добавьте игроков, и здесь появится честная
-            жеребьёвка первого хода.
-          </p>
+          <h2>Нужно от 2 игроков</h2>
           <button
             type="button"
             id="turn-go-players-btn"
@@ -161,7 +154,7 @@ export function TurnOrderScreen({
             onClick={onOpenPlayers}
           >
             <Users size={18} aria-hidden="true" />
-            <span>Перейти к участникам</span>
+            <span>К игрокам</span>
           </button>
         </section>
       </div>
@@ -212,10 +205,7 @@ export function TurnOrderScreen({
     return (
       <div className="screen-stack">
         <section className="screen-intro">
-          <Heading>Определитель хода</Heading>
-          <p className="screen-subtitle">
-            Выберите направление и способ жеребьёвки для {activePlayers.length} участников за столом.
-          </p>
+          <Heading>Жеребьёвка хода</Heading>
         </section>
 
         <section className="surface-card mode-actions" aria-label="Направление хода">
@@ -303,9 +293,6 @@ export function TurnOrderScreen({
     <div className="screen-stack">
       <section className="screen-intro">
         <Heading>Очередь хода</Heading>
-        <p className="screen-subtitle">
-          Нажмите на любого игрока в списке ниже, чтобы перейти к нему или отметить пропуск хода.
-        </p>
       </section>
 
       {untrackedActiveIds.length > 0 && (

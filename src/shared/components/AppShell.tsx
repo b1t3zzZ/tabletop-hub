@@ -1,4 +1,4 @@
-import { ArrowLeft, Dices, Gamepad2, Users, Wrench } from 'lucide-react';
+import { ArrowLeft, Dices, Gamepad2, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTheme } from '../../core/theme.tsx';
 import type { AppRoute } from '../../core/types.ts';
@@ -8,7 +8,7 @@ interface AppShellProps {
   route: AppRoute;
   title: string;
   activePlayerCount: number;
-  hasToolsBadge: boolean;
+  headerExtra?: ReactNode;
   onNavigate: (route: AppRoute) => void;
   onBack?: () => void;
   children: ReactNode;
@@ -18,13 +18,13 @@ export function AppShell({
   route,
   title,
   activePlayerCount,
-  hasToolsBadge,
+  headerExtra,
   onNavigate,
   onBack,
   children,
 }: AppShellProps) {
   const { largeText, toggleLargeText } = useTheme();
-  const isSubScreen = route === 'gamePreview';
+  const isSubScreen = route === 'game' || route === 'turnOrder';
 
   return (
     <div className="app-shell">
@@ -38,7 +38,7 @@ export function AppShell({
               onClick={onBack}
             >
               <ArrowLeft size={17} aria-hidden="true" />
-              <span>В лобби</span>
+              <span>Игры</span>
             </button>
           ) : (
             <>
@@ -54,22 +54,25 @@ export function AppShell({
         </div>
 
         <div className="top-bar-actions">
-          <button
-            type="button"
-            id="header-players-chip"
-            className={`table-chip ${activePlayerCount === 0 ? 'table-chip-empty' : ''}`}
-            onClick={() => onNavigate('players')}
-            aria-label={`За столом ${activePlayerCount} участников. Открыть список`}
-          >
-            <Users size={15} aria-hidden="true" />
-            <span>{activePlayerCount > 0 ? `${activePlayerCount} за столом` : 'Добавить'}</span>
-          </button>
+          {headerExtra}
+          {!isSubScreen && (
+            <button
+              type="button"
+              id="header-players-chip"
+              className={`table-chip ${activePlayerCount === 0 ? 'table-chip-empty' : ''}`}
+              onClick={() => onNavigate('players')}
+              aria-label={`Игроков за столом: ${activePlayerCount}`}
+            >
+              <Users size={15} aria-hidden="true" />
+              <span>{activePlayerCount}</span>
+            </button>
+          )}
           <button
             type="button"
             id="header-text-size-toggle"
             className="text-size-btn"
             aria-pressed={largeText}
-            aria-label={largeText ? 'Обычный размер шрифта' : 'Крупный размер шрифта'}
+            aria-label={largeText ? 'Обычный шрифт' : 'Крупный шрифт'}
             title={largeText ? 'Обычный шрифт' : 'Крупный шрифт'}
             onClick={toggleLargeText}
           >
@@ -85,7 +88,7 @@ export function AppShell({
       </main>
 
       {!isSubScreen && (
-        <nav className="bottom-nav" aria-label="Основная навигация">
+        <nav className="bottom-nav bottom-nav-two" aria-label="Навигация">
           <button
             type="button"
             id="nav-hub"
@@ -104,18 +107,7 @@ export function AppShell({
             onClick={() => onNavigate('players')}
           >
             <Users size={21} aria-hidden="true" />
-            <span>Участники</span>
-          </button>
-          <button
-            type="button"
-            id="nav-tools"
-            className="nav-item"
-            aria-current={route === 'tools' ? 'page' : undefined}
-            onClick={() => onNavigate('tools')}
-          >
-            <Wrench size={21} aria-hidden="true" />
-            <span>Инструменты</span>
-            {hasToolsBadge && <span className="nav-item-dot" aria-hidden="true" />}
+            <span>Игроки</span>
           </button>
         </nav>
       )}
