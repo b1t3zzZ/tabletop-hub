@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import {
   getVoiceStatus,
+  installAutoAudioUnlock,
   isSpeechSupported,
   loadAudioSettings,
   playSound,
@@ -37,6 +38,10 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveAudioSettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    return installAutoAudioUnlock();
+  }, []);
 
   useEffect(() => {
     return subscribeVoiceChanges(() => {
