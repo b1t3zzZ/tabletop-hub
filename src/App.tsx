@@ -9,6 +9,8 @@ import { GamePreviewScreen } from './features/hub/GamePreviewScreen.tsx';
 import { HubScreen } from './features/hub/HubScreen.tsx';
 import { PlayersScreen } from './features/players/PlayersScreen.tsx';
 import { TurnOrderScreen } from './features/turnOrder/TurnOrderScreen.tsx';
+import { BUNKER_GAME } from './games/bunker/meta.ts';
+import { BUNKER_SESSION_ID, BunkerGame } from './games/bunker/BunkerGame.tsx';
 import { MAFIA_GAME } from './games/mafia/meta.ts';
 import { MAFIA_SESSION_ID, MafiaGame } from './games/mafia/MafiaGame.tsx';
 import { AppShell } from './shared/components/AppShell.tsx';
@@ -69,6 +71,10 @@ function AppContent() {
         handleSelectGame(MAFIA_GAME);
         return;
       }
+      if (session.gameId === BUNKER_SESSION_ID) {
+        handleSelectGame(BUNKER_GAME);
+        return;
+      }
       handleNavigate('hub');
     },
     [handleSelectGame, handleNavigate],
@@ -120,13 +126,25 @@ function AppContent() {
         />
       )}
 
-      {route === 'game' && selectedGame && selectedGame.id !== 'mafia' && (
-        <GamePreviewScreen
-          game={selectedGame}
-          activePlayerCount={activePlayers.length}
+      {route === 'game' && selectedGame?.id === 'bunker' && (
+        <BunkerGame
+          activePlayers={activePlayers}
           onOpenPlayers={() => handleNavigate('players')}
+          onExit={() => handleNavigate('hub')}
+          setHeaderExtra={setHeaderExtra}
         />
       )}
+
+      {route === 'game' &&
+        selectedGame &&
+        selectedGame.id !== 'mafia' &&
+        selectedGame.id !== 'bunker' && (
+          <GamePreviewScreen
+            game={selectedGame}
+            activePlayerCount={activePlayers.length}
+            onOpenPlayers={() => handleNavigate('players')}
+          />
+        )}
     </AppShell>
   );
 }

@@ -10,8 +10,7 @@ export const BUNKER_GAME: GameDefinition = {
   recommendedMaxPlayers: 6,
   durationLabel: '25–50 мин',
   tags: ['7 характеристик', 'Карты действий'],
-  status: 'planned',
-  stageLabel: 'Скоро',
+  status: 'ready',
   highlights: [
     'Катастрофы, условия бункера и 7 характеристик.',
     'Общий стол и личная карточка за шторкой.',

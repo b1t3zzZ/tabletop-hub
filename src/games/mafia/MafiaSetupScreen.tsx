@@ -1,5 +1,6 @@
-import { ChevronDown, ChevronUp, Users } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Minus, Plus, Users } from 'lucide-react';
 import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import type { Player } from '../../core/types.ts';
 import { validateMafiaConfig } from './mafiaEngine.ts';
 import type { MafiaConfig, MafiaHostMode, MafiaVariant } from './types.ts';
@@ -7,7 +8,7 @@ import type { MafiaConfig, MafiaHostMode, MafiaVariant } from './types.ts';
 interface MafiaSetupScreenProps {
   config: MafiaConfig;
   activePlayers: Player[];
-  onChange: (next: MafiaConfig) => void;
+  onChange: Dispatch<SetStateAction<MafiaConfig>>;
   onOpenPlayers: () => void;
   onStart: () => void;
 }
@@ -18,6 +19,15 @@ const TIMER_OPTIONS = [
   { label: '2 мин', value: 120 },
   { label: '3 мин', value: 180 },
 ] as const;
+
+interface RoleToggleItem {
+  id: string;
+  name: string;
+  hint: string;
+  active: boolean;
+  mafiaTeam?: boolean;
+  onToggle: () => void;
+}
 
 export function MafiaSetupScreen({
   config,
@@ -30,7 +40,7 @@ export function MafiaSetupScreen({
   const validation = validateMafiaConfig(config, activePlayers);
 
   const patch = (partial: Partial<MafiaConfig>) => {
-    onChange({ ...config, ...partial });
+    onChange((prev) => ({ ...prev, ...partial }));
   };
 
   const setVariant = (variant: MafiaVariant) => {
@@ -38,22 +48,97 @@ export function MafiaSetupScreen({
   };
 
   const setHostMode = (hostMode: MafiaHostMode) => {
-    patch({
+    onChange((prev) => ({
+      ...prev,
       hostMode,
-      liveHostPlayerId: hostMode === 'live' ? config.liveHostPlayerId : null,
-    });
+      liveHostPlayerId: hostMode === 'live' ? prev.liveHostPlayerId : null,
+    }));
   };
 
-  const toggleClassicMafiaCount = () => {
-    const next = config.mafiaCount >= validation.maxMafia ? 1 : config.mafiaCount + 1;
-    patch({ mafiaCount: Math.max(1, next) });
+  const classicMafiaCount = Math.max(1, Math.min(config.mafiaCount, validation.maxMafia));
+  const oneNightMafiaCount = Math.max(1, Math.min(config.oneNightMafiaCount, validation.maxMafia));
+  const currentMafiaCount =
+    config.variant === 'classic' ? classicMafiaCount : oneNightMafiaCount;
+
+  const setMafiaCount = (next: number) => {
+    const clamped = Math.max(1, Math.min(next, validation.maxMafia));
+    if (config.variant === 'classic') {
+      patch({ mafiaCount: clamped });
+    } else {
+      patch({ oneNightMafiaCount: clamped });
+    }
   };
 
-  const toggleOneNightMafiaCount = () => {
-    const next =
-      config.oneNightMafiaCount >= validation.maxMafia ? 1 : config.oneNightMafiaCount + 1;
-    patch({ oneNightMafiaCount: Math.max(1, next) });
-  };
+  const roleToggles: RoleToggleItem[] =
+    config.variant === 'classic'
+      ? [
+          {
+            id: 'mafia-role-sheriff',
+            name: 'Шериф',
+            hint: 'Проверяет игрока ночью',
+            active: config.includeSheriff,
+            onToggle: () => onChange((prev) => ({ ...prev, includeSheriff: !prev.includeSheriff })),
+          },
+          {
+            id: 'mafia-role-doctor',
+            name: 'Доктор',
+            hint: 'Лечит одного игрока',
+            active: config.includeDoctor,
+            onToggle: () => onChange((prev) => ({ ...prev, includeDoctor: !prev.includeDoctor })),
+          },
+          {
+            id: 'mafia-role-don',
+            name: 'Дон Мафии',
+            hint: 'Глава мафии · ищет Шерифа',
+            active: config.includeDon,
+            mafiaTeam: true,
+            onToggle: () => onChange((prev) => ({ ...prev, includeDon: !prev.includeDon })),
+          },
+          {
+            id: 'mafia-role-bodyguard',
+            name: 'Телохранитель',
+            hint: 'Защищает цель от атаки',
+            active: config.includeBodyguard,
+            onToggle: () =>
+              onChange((prev) => ({ ...prev, includeBodyguard: !prev.includeBodyguard })),
+          },
+        ]
+      : [
+          {
+            id: 'mafia-role-on-sheriff',
+            name: 'Шериф',
+            hint: 'Смотрит 1 игрока или 2 в центре',
+            active: config.includeOneNightSheriff,
+            onToggle: () =>
+              onChange((prev) => ({
+                ...prev,
+                includeOneNightSheriff: !prev.includeOneNightSheriff,
+              })),
+          },
+          {
+            id: 'mafia-role-on-scout',
+            name: 'Разведчик',
+            hint: 'Меняется картой с игроком',
+            active: config.includeScout,
+            onToggle: () => onChange((prev) => ({ ...prev, includeScout: !prev.includeScout })),
+          },
+          {
+            id: 'mafia-role-on-trickster',
+            name: 'Фокусник',
+            hint: 'Меняет карты двух игроков',
+            active: config.includeTrickster,
+            onToggle: () =>
+              onChange((prev) => ({ ...prev, includeTrickster: !prev.includeTrickster })),
+          },
+          {
+            id: 'mafia-role-on-insomniac',
+            name: 'Полуночник',
+            hint: 'Смотрит свою карту в конце',
+            active: config.includeInsomniac,
+            onToggle: () =>
+              onChange((prev) => ({ ...prev, includeInsomniac: !prev.includeInsomniac })),
+          },
+        ];
 
   return (
     <div className="screen-stack mafia-setup-stack">
@@ -155,112 +240,110 @@ export function MafiaSetupScreen({
         )}
       </section>
 
-      {/* Roles */}
+      {/* Role Deck Picker */}
       <section className="surface-card setup-card">
         <div className="section-header">
-          <span className="setup-label">Роли</span>
-          <span className="setup-counter">
+          <span className="setup-label">Выбор ролей</span>
+          <span className="setup-counter" id="mafia-deck-counter">
             {config.variant === 'classic'
-              ? `Мирных: ${validation.civilianCount}`
-              : `+3 в центре · Мирных: ${validation.civilianCount}`}
+              ? `Карт: ${validation.playingCount}`
+              : `${validation.playingCount} + 3 в центре`}
           </span>
         </div>
 
-        {config.variant === 'classic' ? (
-          <div className="quick-chips" style={{ marginTop: 0 }}>
-            <button
-              type="button"
-              id="mafia-role-mafia-count"
-              className="chip-btn chip-btn-mafia"
-              onClick={toggleClassicMafiaCount}
-            >
-              Мафия ×{Math.max(1, Math.min(config.mafiaCount, validation.maxMafia))}
-            </button>
-            <button
-              type="button"
-              id="mafia-role-sheriff"
-              className={`chip-btn ${config.includeSheriff ? 'chip-btn-accent' : ''}`}
-              aria-pressed={config.includeSheriff}
-              onClick={() => patch({ includeSheriff: !config.includeSheriff })}
-            >
-              Шериф
-            </button>
-            <button
-              type="button"
-              id="mafia-role-doctor"
-              className={`chip-btn ${config.includeDoctor ? 'chip-btn-accent' : ''}`}
-              aria-pressed={config.includeDoctor}
-              onClick={() => patch({ includeDoctor: !config.includeDoctor })}
-            >
-              Доктор
-            </button>
-            <button
-              type="button"
-              id="mafia-role-don"
-              className={`chip-btn ${config.includeDon ? 'chip-btn-mafia' : ''}`}
-              aria-pressed={config.includeDon}
-              onClick={() => patch({ includeDon: !config.includeDon })}
-            >
-              Дон
-            </button>
-            <button
-              type="button"
-              id="mafia-role-bodyguard"
-              className={`chip-btn ${config.includeBodyguard ? 'chip-btn-accent' : ''}`}
-              aria-pressed={config.includeBodyguard}
-              onClick={() => patch({ includeBodyguard: !config.includeBodyguard })}
-            >
-              Телохранитель
-            </button>
+        <div className="mafia-role-list">
+          {/* Mafia count stepper row */}
+          <div className="role-pick-stepper-row">
+            <div className="role-pick-copy">
+              <span className="role-pick-name">
+                <span className="role-dot role-dot-mafia" aria-hidden="true" />
+                <span>Мафия</span>
+              </span>
+              <span className="role-pick-hint">
+                {config.variant === 'classic'
+                  ? config.includeDon
+                    ? 'Включая Дона · ночью выбирают цель'
+                    : 'Ночью выбирает цель'
+                  : 'Команда мафии'}
+              </span>
+            </div>
+
+            <div className="tally-stepper" role="group" aria-label="Количество мафии">
+              <button
+                type="button"
+                id={
+                  config.variant === 'classic'
+                    ? 'mafia-role-mafia-minus'
+                    : 'mafia-role-on-mafia-minus'
+                }
+                className="icon-btn tally-btn"
+                aria-label="Уменьшить мафию"
+                disabled={currentMafiaCount <= 1}
+                onClick={() => setMafiaCount(currentMafiaCount - 1)}
+              >
+                <Minus size={16} aria-hidden="true" />
+              </button>
+              <span
+                className="tally-num"
+                id={
+                  config.variant === 'classic'
+                    ? 'mafia-role-mafia-count'
+                    : 'mafia-role-on-mafia-count'
+                }
+              >
+                {currentMafiaCount}
+              </span>
+              <button
+                type="button"
+                id={
+                  config.variant === 'classic'
+                    ? 'mafia-role-mafia-plus'
+                    : 'mafia-role-on-mafia-plus'
+                }
+                className="icon-btn tally-btn"
+                aria-label="Увеличить мафию"
+                disabled={currentMafiaCount >= validation.maxMafia}
+                onClick={() => setMafiaCount(currentMafiaCount + 1)}
+              >
+                <Plus size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        ) : (
-          <div className="quick-chips" style={{ marginTop: 0 }}>
+
+          {/* Interactive toggle rows */}
+          {roleToggles.map((role) => (
             <button
+              key={role.id}
               type="button"
-              id="mafia-role-on-mafia-count"
-              className="chip-btn chip-btn-mafia"
-              onClick={toggleOneNightMafiaCount}
+              id={role.id}
+              className={`role-pick-row ${role.active ? (role.mafiaTeam ? 'role-pick-row-mafia' : 'role-pick-row-active') : ''}`}
+              aria-pressed={role.active}
+              onClick={role.onToggle}
             >
-              Мафия ×{Math.max(1, Math.min(config.oneNightMafiaCount, validation.maxMafia))}
+              <span className="role-pick-copy">
+                <span className="role-pick-name">{role.name}</span>
+                <span className="role-pick-hint">{role.hint}</span>
+              </span>
+              <span
+                className={`role-toggle-check ${role.active ? (role.mafiaTeam ? 'role-toggle-check-mafia' : 'role-toggle-check-on') : ''}`}
+                aria-hidden="true"
+              >
+                {role.active && <Check size={14} strokeWidth={3} />}
+              </span>
             </button>
-            <button
-              type="button"
-              id="mafia-role-on-sheriff"
-              className={`chip-btn ${config.includeOneNightSheriff ? 'chip-btn-accent' : ''}`}
-              aria-pressed={config.includeOneNightSheriff}
-              onClick={() => patch({ includeOneNightSheriff: !config.includeOneNightSheriff })}
-            >
-              Шериф
-            </button>
-            <button
-              type="button"
-              id="mafia-role-on-scout"
-              className={`chip-btn ${config.includeScout ? 'chip-btn-accent' : ''}`}
-              aria-pressed={config.includeScout}
-              onClick={() => patch({ includeScout: !config.includeScout })}
-            >
-              Разведчик
-            </button>
-            <button
-              type="button"
-              id="mafia-role-on-trickster"
-              className={`chip-btn ${config.includeTrickster ? 'chip-btn-accent' : ''}`}
-              aria-pressed={config.includeTrickster}
-              onClick={() => patch({ includeTrickster: !config.includeTrickster })}
-            >
-              Фокусник
-            </button>
-            <button
-              type="button"
-              id="mafia-role-on-insomniac"
-              className={`chip-btn ${config.includeInsomniac ? 'chip-btn-accent' : ''}`}
-              aria-pressed={config.includeInsomniac}
-              onClick={() => patch({ includeInsomniac: !config.includeInsomniac })}
-            >
-              Полуночник
-            </button>
+          ))}
+
+          {/* Auto-filled civilians summary row */}
+          <div className="role-pick-summary-row">
+            <div className="role-pick-copy">
+              <span className="role-pick-name">Мирный житель</span>
+              <span className="role-pick-hint">Остальные карты в колоде</span>
+            </div>
+            <span className="role-count-pill" id="mafia-civilian-count">
+              ×{validation.civilianCount}
+            </span>
           </div>
-        )}
+        </div>
       </section>
 
       {/* Voting & Timer */}
