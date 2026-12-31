@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# Настольный стол
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Семейное оффлайн-приложение (PWA) для игры компанией 3–6+ человек вокруг одного телефона. Всё хранится локально в браузере (`localStorage`) — без регистрации, рекламы и интернета после первого открытия.
 
-Currently, two official plugins are available:
+**Живое приложение:** https://b1t3zzz.github.io/tabletop-hub/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Что внутри (`v1.0`)
 
-## React Compiler
+- **Игроки** — общий список участников, порядок рассадки, быстрые пресеты компаний, крупный шрифт (`Аа`).
+- **Жеребьёвка хода** — случайный первый игрок, перемешивание, смена направления, пропуск хода.
+- **Мафия** (семейная колода без 18+ ролей):
+  - **Классика** (4–6+ игроков): Мафия, Дон Мафии, Шериф, Доктор, Телохранитель;
+  - **Одна ночь** (3–6+ игроков): Мафия, Шериф, Разведчик, Фокусник, Полуночник и 3 карты в центре;
+  - интерактивный выбор колоды ролей с `−/+` счётчиком мафии перед стартом;
+  - 3 режима ведущего: **Авто · голос** (русская озвучка + проверка голоса и выбор темпа + запасные звуковые сигналы), **Авто · тихий** (по кругу за шторкой) и **Живой ведущий**;
+  - живое и тайное голосование, таймер обсуждения, автосохранение партии.
+- **Бункер** (3–6+ игроков, семейный сбалансированный тон):
+  - 16 катастроф, 24 условия бункера, 7 уникальных характеристик без повторов;
+  - 10 карт действий (иммунитет, поручительство, аптечка, стальные нервы, новый диплом, обмены, проверка досье, разведка бункера, переупаковка);
+  - общий стол, личное досье за шторкой, обсуждение с компактным таймером, финал жюри 1 на 1 и раскрытие секретов выбывших.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Установка на телефон (один раз)
 
-## Expanding the Oxlint configuration
+- **iPhone (Safari):** откройте ссылку → «Поделиться» → **«На экран „Домой“»**.
+- **Android (Chrome):** откройте ссылку → меню `⋮` → **«Добавить на главный экран»** / **«Установить приложение»**.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+Новые обновления подтягиваются автоматически при следующем открытии или через кнопку **«Обновить»** внизу главного экрана — пересоздавать ярлык не нужно.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Локальная разработка
+
+```bash
+npm install
+npm run dev        # локальный сервер разработки
+npm run typecheck  # проверка TypeScript
+npm test           # юнит- и компонентные тесты (Vitest)
+npm run lint       # проверка кода (Oxlint)
+npm run build      # сборка PWA (dist/)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Для публикации в подпапку GitHub Pages используется `VITE_BASE_PATH=/tabletop-hub/ npm run build` (автоматически запускается в `.github/workflows/deploy.yml`).
+
+## Как добавить новую игру
+
+1. Создайте папку `src/games/<id>/` с метаданными `meta.ts` (`GameDefinition`) и экраном игры.
+2. Зарегистрируйте игру в `src/games/registry.ts` (`GAME_REGISTRY`).
+3. Подключите маршрут игры и восстановление сессии в `src/App.tsx`.

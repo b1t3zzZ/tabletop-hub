@@ -3,7 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAudio } from '../../engine/audioContext.tsx';
 import { PassDeviceGuard } from '../../engine/passDevice/PassDeviceGuard.tsx';
 import { useWakeLock } from '../../engine/wakeLock.ts';
-import { applyOneNightScoutSwap, applyOneNightTricksterSwap } from './mafiaEngine.ts';
+import {
+  applyOneNightScoutSwap,
+  applyOneNightTricksterSwap,
+  resolveOneNightSilentSwaps,
+} from './mafiaEngine.ts';
 import { getRoleMeta } from './roles.ts';
 import type { MafiaGameState, MafiaRoleId } from './types.ts';
 
@@ -41,8 +45,16 @@ const WAKE_PHRASE: Record<OneNightStep, string> = {
   insomniac: 'Просыпается Полуночник.',
 };
 
+const SLEEP_PHRASE: Record<Exclude<OneNightStep, 'intro'>, string> = {
+  mafia: 'Мафия засыпает.',
+  scout: 'Разведчик засыпает.',
+  trickster: 'Фокусник засыпает.',
+  sheriff: 'Шериф засыпает.',
+  insomniac: 'Полуночник засыпает.',
+};
+
 export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
-  const { speakLine, playCue } = useAudio();
+  const { speakLine, playCue, unlockAudio } = useAudio();
   useWakeLock(true);
 
   const [workingGame, setWorkingGame] = useState<MafiaGameState>(game);
@@ -51,12 +63,14 @@ export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
   const [sleepingBuffer, setSleepingBuffer] = useState(false);
 
   const [pendingScoutSwap, setPendingScoutSwap] = useState<{ scoutId: string; targetId: string } | null>(null);
+  const [pendingTricksterSwap, setPendingTricksterSwap] = useState<{ firstId: string; secondId: string } | null>(null);
   const [pendingTrickster, setPendingTrickster] = useState<string[]>([]);
   const [revealText, setRevealText] = useState<string | null>(null);
   const [sheriffMode, setSheriffMode] = useState<'player' | 'center'>('player');
   const [centerPicked, setCenterPicked] = useState<number[]>([]);
 
   const bufferRef = useRef<number | null>(null);
+  const pendingCompleteRef = useRef<MafiaGameState | null>(null);
   const clearBuffer = useCallback(() => {
     if (bufferRef.current !== null) {
       window.clearTimeout(bufferRef.current);
@@ -87,13 +101,27 @@ export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
     setCenterPicked([]);
     setWorkingGame(nextState);
 
-    if (stepIdx + 1 >= sequence.length) {
-      onComplete(nextState);
-      return;
+    if (currentStep !== 'intro' && game.config.hostMode === 'auto_voice') {
+      void speakLine(SLEEP_PHRASE[currentStep], 'tap');
     }
 
     if (currentStep === 'intro') {
       setStepIdx((prev) => prev + 1);
+      return;
+    }
+
+    if (stepIdx + 1 >= sequence.length) {
+      if (game.config.hostMode === 'auto_voice') {
+        pendingCompleteRef.current = nextState;
+        setSleepingBuffer(true);
+        bufferRef.current = window.setTimeout(() => {
+          const finalState = pendingCompleteRef.current ?? nextState;
+          pendingCompleteRef.current = null;
+          onComplete(finalState);
+        }, 1800);
+      } else {
+        onComplete(nextState);
+      }
       return;
     }
 
@@ -109,22 +137,22 @@ export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
     const player = workingGame.players[silentIdx];
     if (!player) return null;
 
-    const finishSilent = (nextState: MafiaGameState, hide: () => void) => {
+    const finishSilent = (
+      nextState: MafiaGameState,
+      hide: () => void,
+      overrideTricksterSwap?: { firstId: string; secondId: string } | null,
+    ) => {
       setRevealText(null);
       setPendingTrickster([]);
       setCenterPicked([]);
       hide();
 
       if (silentIdx + 1 >= workingGame.players.length) {
-        // Apply queued One Night swaps in canonical rule order (Scout -> Trickster)
-        let finalState = nextState;
-        if (pendingScoutSwap) {
-          finalState = applyOneNightScoutSwap(
-            finalState,
-            pendingScoutSwap.scoutId,
-            pendingScoutSwap.targetId,
-          ).state;
-        }
+        const finalState = resolveOneNightSilentSwaps(
+          nextState,
+          pendingScoutSwap,
+          overrideTricksterSwap !== undefined ? overrideTricksterSwap : pendingTricksterSwap,
+        );
         onComplete(finalState);
       } else {
         setWorkingGame(nextState);
@@ -286,12 +314,12 @@ export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
                     className="btn btn-primary btn-full"
                     disabled={pendingTrickster.length !== 2}
                     onClick={() => {
-                      const swapped = applyOneNightTricksterSwap(
-                        workingGame,
-                        pendingTrickster[0],
-                        pendingTrickster[1],
-                      );
-                      finishSilent(swapped, hideAndContinue);
+                      const nextTricksterSwap = {
+                        firstId: pendingTrickster[0],
+                        secondId: pendingTrickster[1],
+                      };
+                      setPendingTricksterSwap(nextTricksterSwap);
+                      finishSilent(workingGame, hideAndContinue, nextTricksterSwap);
                     }}
                   >
                     Поменять и скрыть
@@ -407,13 +435,14 @@ export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
             }
 
             if (role === 'insomniac') {
-              const currentCard = pendingScoutSwap
-                ? pendingScoutSwap.scoutId === player.id
-                  ? workingGame.players.find((p) => p.id === pendingScoutSwap.targetId)?.currentRole ?? player.currentRole
-                  : pendingScoutSwap.targetId === player.id
-                    ? workingGame.players.find((p) => p.id === pendingScoutSwap.scoutId)?.currentRole ?? player.currentRole
-                    : player.currentRole
-                : player.currentRole;
+              const previewState = resolveOneNightSilentSwaps(
+                workingGame,
+                pendingScoutSwap,
+                pendingTricksterSwap,
+              );
+              const currentCard =
+                previewState.players.find((p) => p.id === player.id)?.currentRole ??
+                player.currentRole;
 
               return (
                 <div className="night-action-sheet">
@@ -466,9 +495,16 @@ export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
           <h1>Закройте глаза</h1>
           <button
             type="button"
+            id="on-buffer-skip-btn"
             className="btn btn-secondary btn-compact"
             onClick={() => {
               clearBuffer();
+              const finalState = pendingCompleteRef.current;
+              if (finalState) {
+                pendingCompleteRef.current = null;
+                onComplete(finalState);
+                return;
+              }
               setSleepingBuffer(false);
               setStepIdx((prev) => prev + 1);
             }}
@@ -487,11 +523,27 @@ export function MafiaOneNight({ game, onComplete }: MafiaOneNightProps) {
           <Moon size={42} style={{ color: 'var(--accent)' }} />
           <span className="turn-label">Одна ночь</span>
           <h1>Город засыпает</h1>
+          {game.config.hostMode === 'auto_voice' && (
+            <button
+              type="button"
+              id="on-repeat-btn"
+              className="btn btn-ghost btn-compact"
+              onClick={() => {
+                void speakLine(WAKE_PHRASE.intro, 'night');
+              }}
+            >
+              <Repeat2 size={15} aria-hidden="true" />
+              <span>Повторить</span>
+            </button>
+          )}
           <button
             type="button"
             id="on-begin-btn"
             className="btn btn-primary btn-full"
-            onClick={() => advanceStep()}
+            onClick={() => {
+              unlockAudio();
+              advanceStep();
+            }}
           >
             Начать ночь
           </button>

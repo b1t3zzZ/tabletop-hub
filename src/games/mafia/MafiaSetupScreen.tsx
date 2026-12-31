@@ -1,7 +1,8 @@
-import { Check, ChevronDown, ChevronUp, Minus, Plus, Users } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Minus, Plus, Users, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Player } from '../../core/types.ts';
+import { useAudio } from '../../engine/audioContext.tsx';
 import { validateMafiaConfig } from './mafiaEngine.ts';
 import type { MafiaConfig, MafiaHostMode, MafiaVariant } from './types.ts';
 
@@ -20,6 +21,8 @@ const TIMER_OPTIONS = [
   { label: '3 мин', value: 180 },
 ] as const;
 
+const VOICE_RATES = [0.85, 0.95, 1.1] as const;
+
 interface RoleToggleItem {
   id: string;
   name: string;
@@ -36,8 +39,31 @@ export function MafiaSetupScreen({
   onOpenPlayers,
   onStart,
 }: MafiaSetupScreenProps) {
+  const { settings, setSpeechRate, testVoice, unlockAudio } = useAudio();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [voiceCheckState, setVoiceCheckState] = useState<'idle' | 'speaking' | 'ok' | 'fallback'>(
+    'idle',
+  );
   const validation = validateMafiaConfig(config, activePlayers);
+
+  const cycleSpeechRate = () => {
+    const idx = VOICE_RATES.findIndex((r) => Math.abs(r - settings.speechRate) < 0.03);
+    const next = VOICE_RATES[(idx + 1) % VOICE_RATES.length];
+    setSpeechRate(next);
+  };
+
+  const handleTestVoice = () => {
+    setVoiceCheckState('speaking');
+    void testVoice().then((res) => {
+      if (res.spoken) {
+        setVoiceCheckState('ok');
+      } else if (res.reason === 'canceled') {
+        setVoiceCheckState('idle');
+      } else {
+        setVoiceCheckState('fallback');
+      }
+    });
+  };
 
   const patch = (partial: Partial<MafiaConfig>) => {
     onChange((prev) => ({ ...prev, ...partial }));
@@ -213,6 +239,39 @@ export function MafiaSetupScreen({
             Живой
           </button>
         </div>
+
+        {config.hostMode === 'auto_voice' && (
+          <div className="voice-check-wrap">
+            <div className="voice-check-row">
+              <button
+                type="button"
+                id="mafia-test-voice-btn"
+                className="btn btn-secondary btn-compact"
+                onClick={handleTestVoice}
+              >
+                <Volume2 size={15} aria-hidden="true" />
+                <span>Проверить голос</span>
+              </button>
+              <button
+                type="button"
+                id="mafia-voice-rate-btn"
+                className="preset-pill"
+                onClick={cycleSpeechRate}
+              >
+                Темп {settings.speechRate.toFixed(2).replace(/\.?0+$/, '')}×
+              </button>
+            </div>
+            {voiceCheckState !== 'idle' && (
+              <span className="voice-status-note" id="mafia-voice-status" role="status">
+                {voiceCheckState === 'speaking'
+                  ? 'Говорит…'
+                  : voiceCheckState === 'ok'
+                    ? 'Голос работает'
+                    : 'Нет голоса в браузере — будут звуковые сигналы'}
+              </span>
+            )}
+          </div>
+        )}
 
         {config.hostMode === 'live' && activePlayers.length > 0 && (
           <div className="quick-chips" style={{ marginTop: '0.2rem' }} aria-label="Кто ведёт">
@@ -469,7 +528,10 @@ export function MafiaSetupScreen({
         id="mafia-start-btn"
         className="btn btn-primary btn-full mafia-start-cta"
         disabled={!validation.ok}
-        onClick={onStart}
+        onClick={() => {
+          unlockAudio();
+          onStart();
+        }}
       >
         Раздать роли
       </button>

@@ -1,4 +1,4 @@
-import { Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import { Moon, Repeat2, Sun, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getInitials } from '../../core/storage.ts';
@@ -63,7 +63,8 @@ export function MafiaGame({
   onExit,
   setHeaderExtra,
 }: MafiaGameProps) {
-  const { settings, setSoundEnabled, setVoiceEnabled, speakLine } = useAudio();
+  const { settings, setSoundEnabled, setVoiceEnabled, speakLine, unlockAudio, playCue, stopSpeaking } =
+    useAudio();
   const { activeSession, saveSession, clearSession } = useSession();
 
   const [game, setGame] = useState<MafiaGameState | null>(() => {
@@ -91,6 +92,12 @@ export function MafiaGame({
         title={anyOn ? 'Звук вкл' : 'Звук выкл'}
         onClick={() => {
           const next = !anyOn;
+          if (next) {
+            unlockAudio();
+            playCue('tap');
+          } else {
+            stopSpeaking();
+          }
           setSoundEnabled(next);
           setVoiceEnabled(next);
         }}
@@ -99,7 +106,16 @@ export function MafiaGame({
       </button>,
     );
     return () => setHeaderExtra(null);
-  }, [settings.soundEnabled, settings.voiceEnabled, setSoundEnabled, setVoiceEnabled, setHeaderExtra]);
+  }, [
+    settings.soundEnabled,
+    settings.voiceEnabled,
+    setSoundEnabled,
+    setVoiceEnabled,
+    setHeaderExtra,
+    unlockAudio,
+    playCue,
+    stopSpeaking,
+  ]);
 
   // Autosave active match (clear when game_over or setup)
   useEffect(() => {
@@ -141,11 +157,12 @@ export function MafiaGame({
     setGame(created);
   }, [config, activePlayers]);
 
-  const handleClassicNightDone = useCallback((actions: ClassicNightActions) => {
-    setGame((prev) => {
-      if (!prev) return prev;
-      const next = resolveClassicNight(prev, actions);
-      if (next.phase === 'morning' && prev.config.hostMode === 'auto_voice') {
+  const handleClassicNightDone = useCallback(
+    (actions: ClassicNightActions) => {
+      if (!game) return;
+      const next = resolveClassicNight(game, actions);
+      setGame(next);
+      if (next.phase === 'morning' && game.config.hostMode === 'auto_voice') {
         const killed = next.lastMorningSummary?.killedId
           ? next.players.find((p) => p.id === next.lastMorningSummary?.killedId)
           : null;
@@ -156,9 +173,9 @@ export function MafiaGame({
           'morning',
         );
       }
-      return next;
-    });
-  }, [speakLine]);
+    },
+    [game, speakLine],
+  );
 
   const handleOneNightDone = useCallback((nextGame: MafiaGameState) => {
     if (nextGame.config.hostMode === 'auto_voice') {
@@ -236,6 +253,7 @@ export function MafiaGame({
           }
           onComplete={() => {
             if (game.dealIndex + 1 >= game.players.length) {
+              unlockAudio();
               setGame((prev) => (prev ? { ...prev, phase: 'night' } : prev));
             } else {
               setGame((prev) => (prev ? { ...prev, dealIndex: prev.dealIndex + 1 } : prev));
@@ -288,6 +306,9 @@ export function MafiaGame({
     const killed = game.lastMorningSummary?.killedId
       ? game.players.find((p) => p.id === game.lastMorningSummary?.killedId) ?? null
       : null;
+    const morningLine = killed
+      ? `Наступает утро. Город потерял игрока ${killed.name}.`
+      : 'Наступает утро. Этой ночью все выжили.';
 
     return (
       <div className="screen-stack">
@@ -316,6 +337,20 @@ export function MafiaGame({
                 <p className="screen-subtitle">Защита спасла цель этой ночью.</p>
               )}
             </>
+          )}
+
+          {game.config.hostMode === 'auto_voice' && (
+            <button
+              type="button"
+              id="mafia-morning-repeat-btn"
+              className="btn btn-ghost btn-compact"
+              onClick={() => {
+                void speakLine(morningLine, 'morning');
+              }}
+            >
+              <Repeat2 size={15} aria-hidden="true" />
+              <span>Повторить</span>
+            </button>
           )}
 
           <button

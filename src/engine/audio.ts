@@ -24,7 +24,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
 
 export interface SpeakResult {
   spoken: boolean;
-  reason?: 'disabled' | 'unsupported' | 'error';
+  reason?: 'disabled' | 'unsupported' | 'error' | 'canceled';
 }
 
 export interface SpeakOptions {
@@ -33,6 +33,13 @@ export interface SpeakOptions {
   soundEnabled?: boolean;
   fallbackCue?: SoundCue;
   timeoutMs?: number;
+}
+
+export interface VoiceStatus {
+  supported: boolean;
+  voiceCount: number;
+  hasRussianVoice: boolean;
+  voiceName: string | null;
 }
 
 function isValidAudioSettings(value: unknown): value is AudioSettings {
@@ -63,6 +70,13 @@ export function saveAudioSettings(settings: AudioSettings): boolean {
 type AudioContextCtor = typeof AudioContext;
 
 let sharedCtx: AudioContext | null = null;
+let cachedVoices: SpeechSynthesisVoice[] = [];
+let speechUnlocked = false;
+let speakGeneration = 0;
+let pendingSpeakTimer: number | null = null;
+const activeUtterances = new Set<SpeechSynthesisUtterance>();
+const voiceListeners = new Set<() => void>();
+let voicesListenerBound = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -161,29 +175,146 @@ export function isSpeechSupported(): boolean {
   return (
     typeof window !== 'undefined' &&
     'speechSynthesis' in window &&
+    Boolean(window.speechSynthesis) &&
     typeof window.SpeechSynthesisUtterance !== 'undefined'
   );
 }
 
-function pickRussianVoice(): SpeechSynthesisVoice | null {
-  if (!isSpeechSupported()) return null;
+function refreshVoices(): SpeechSynthesisVoice[] {
+  if (!isSpeechSupported()) {
+    cachedVoices = [];
+    return cachedVoices;
+  }
   try {
     const voices = window.speechSynthesis.getVoices();
-    const ruVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('ru'));
-    if (ruVoices.length === 0) return null;
-    return ruVoices.find((v) => v.localService) ?? ruVoices[0];
+    if (Array.isArray(voices)) {
+      cachedVoices = voices;
+    }
   } catch {
-    return null;
+    cachedVoices = [];
+  }
+  return cachedVoices;
+}
+
+function bindVoicesChangedListener(): void {
+  if (voicesListenerBound || !isSpeechSupported()) return;
+  const synth = window.speechSynthesis;
+  const handleChange = () => {
+    refreshVoices();
+    voiceListeners.forEach((listener) => listener());
+  };
+  try {
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', handleChange);
+    } else {
+      synth.onvoiceschanged = handleChange;
+    }
+    voicesListenerBound = true;
+  } catch {
+    // Ignore restricted WebView implementations
+  }
+}
+
+export function pickRussianVoice(
+  voices: SpeechSynthesisVoice[] = refreshVoices(),
+): SpeechSynthesisVoice | null {
+  if (voices.length === 0) return null;
+  const ruVoices = voices.filter((v) => {
+    const lang = (v.lang ?? '').toLowerCase().replace('_', '-');
+    const name = v.name ?? '';
+    return lang.startsWith('ru') || /russian|русск/i.test(name);
+  });
+  if (ruVoices.length === 0) return null;
+  return (
+    ruVoices.find((v) => v.localService) ??
+    ruVoices.find((v) => v.default) ??
+    ruVoices[0]
+  );
+}
+
+export function getVoiceStatus(): VoiceStatus {
+  if (!isSpeechSupported()) {
+    return {
+      supported: false,
+      voiceCount: 0,
+      hasRussianVoice: false,
+      voiceName: null,
+    };
+  }
+  bindVoicesChangedListener();
+  const voices = refreshVoices();
+  const ruVoice = pickRussianVoice(voices);
+  return {
+    supported: true,
+    voiceCount: voices.length,
+    hasRussianVoice: Boolean(ruVoice),
+    voiceName: ruVoice?.name ?? null,
+  };
+}
+
+export function subscribeVoiceChanges(listener: () => void): () => void {
+  bindVoicesChangedListener();
+  voiceListeners.add(listener);
+  return () => {
+    voiceListeners.delete(listener);
+  };
+}
+
+function clearPendingSpeakTimer(): void {
+  if (pendingSpeakTimer !== null) {
+    window.clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer = null;
+  }
+}
+
+export function unlockAudio(): void {
+  getAudioContext();
+  if (!isSpeechSupported()) return;
+  bindVoicesChangedListener();
+  refreshVoices();
+  try {
+    const synth = window.speechSynthesis;
+    if (synth.paused && typeof synth.resume === 'function') {
+      synth.resume();
+    }
+    if (!speechUnlocked && !synth.speaking && !synth.pending) {
+      const primer = new window.SpeechSynthesisUtterance(' ');
+      primer.lang = 'ru-RU';
+      primer.volume = 0;
+      primer.rate = 10;
+      activeUtterances.add(primer);
+      const cleanup = () => activeUtterances.delete(primer);
+      primer.onend = cleanup;
+      primer.onerror = cleanup;
+      synth.speak(primer);
+      speechUnlocked = true;
+    }
+  } catch {
+    // Ignore synth unlock errors on restricted mobile WebViews
   }
 }
 
 export function stopSpeaking(): void {
+  speakGeneration += 1;
+  clearPendingSpeakTimer();
+  activeUtterances.clear();
   if (!isSpeechSupported()) return;
   try {
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
   } catch {
     // Ignore synth cancel errors on restricted mobile WebViews
   }
+}
+
+export function resetAudioStateForTests(): void {
+  stopSpeaking();
+  cachedVoices = [];
+  speechUnlocked = false;
+  voicesListenerBound = false;
+  voiceListeners.clear();
 }
 
 export function speak(text: string, options: SpeakOptions = {}): Promise<SpeakResult> {
@@ -208,38 +339,111 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<SpeakRe
     return Promise.resolve({ spoken: false, reason: 'unsupported' });
   }
 
+  const synth = window.speechSynthesis;
+  bindVoicesChangedListener();
+  const myGen = ++speakGeneration;
+  clearPendingSpeakTimer();
+
+  const wasBusy = Boolean(synth.speaking || synth.pending);
+
   return new Promise<SpeakResult>((resolve) => {
     let settled = false;
-    const finish = (result: SpeakResult) => {
+    let utteranceRef: SpeechSynthesisUtterance | null = null;
+
+    const finish = (result: SpeakResult, shouldFallback: boolean) => {
       if (settled) return;
       settled = true;
-      window.clearTimeout(timer);
-      if (!result.spoken) {
+      window.clearTimeout(safetyTimer);
+      if (utteranceRef) {
+        activeUtterances.delete(utteranceRef);
+      }
+      if (shouldFallback && !result.spoken) {
         triggerFallback();
       }
       resolve(result);
     };
 
     const estimatedMs = Math.max(2500, Math.min(12000, text.length * 110 + 1800));
-    const timer = window.setTimeout(() => {
-      stopSpeaking();
-      finish({ spoken: true });
+    const safetyTimer = window.setTimeout(() => {
+      if (myGen === speakGeneration) {
+        activeUtterances.clear();
+        try {
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+          }
+        } catch {
+          // Ignore cancel error on timeout cleanup
+        }
+      }
+      finish({ spoken: true }, false);
     }, options.timeoutMs ?? estimatedMs);
 
     try {
-      stopSpeaking();
       const utterance = new window.SpeechSynthesisUtterance(text);
+      utteranceRef = utterance;
       utterance.lang = 'ru-RU';
       utterance.rate = rate;
+      utterance.volume = 1;
       const ruVoice = pickRussianVoice();
       if (ruVoice) {
-        utterance.voice = ruVoice;
+        try {
+          utterance.voice = ruVoice;
+        } catch {
+          // Fall back to utterance.lang = 'ru-RU' if browser rejects voice object
+        }
       }
-      utterance.onend = () => finish({ spoken: true });
-      utterance.onerror = () => finish({ spoken: false, reason: 'error' });
-      window.speechSynthesis.speak(utterance);
+
+      activeUtterances.add(utterance);
+      utterance.onend = () => finish({ spoken: true }, false);
+      utterance.onerror = (event: SpeechSynthesisErrorEvent | Event) => {
+        const errorCode =
+          event && 'error' in event && typeof event.error === 'string' ? event.error : '';
+        const wasSuperseded =
+          myGen !== speakGeneration ||
+          ((errorCode === 'canceled' || errorCode === 'interrupted') &&
+            myGen !== speakGeneration);
+        if (wasSuperseded) {
+          finish({ spoken: false, reason: 'canceled' }, false);
+          return;
+        }
+        if (errorCode === 'canceled' || errorCode === 'interrupted') {
+          finish({ spoken: false, reason: 'canceled' }, false);
+          return;
+        }
+        finish({ spoken: false, reason: 'error' }, true);
+      };
+
+      const startSpeaking = () => {
+        if (myGen !== speakGeneration || settled) {
+          finish({ spoken: false, reason: 'canceled' }, false);
+          return;
+        }
+        try {
+          if (synth.paused && typeof synth.resume === 'function') {
+            synth.resume();
+          }
+          speechUnlocked = true;
+          synth.speak(utterance);
+        } catch {
+          finish({ spoken: false, reason: 'error' }, true);
+        }
+      };
+
+      if (!wasBusy) {
+        startSpeaking();
+      } else {
+        try {
+          synth.cancel();
+        } catch {
+          // Ignore cancel errors before re-speaking
+        }
+        pendingSpeakTimer = window.setTimeout(() => {
+          pendingSpeakTimer = null;
+          startSpeaking();
+        }, 60);
+      }
     } catch {
-      finish({ spoken: false, reason: 'error' });
+      finish({ spoken: false, reason: 'error' }, true);
     }
   });
 }

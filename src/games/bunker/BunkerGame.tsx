@@ -63,7 +63,8 @@ export function BunkerGame({
   onExit,
   setHeaderExtra,
 }: BunkerGameProps) {
-  const { settings, setSoundEnabled, setVoiceEnabled } = useAudio();
+  const { settings, setSoundEnabled, setVoiceEnabled, unlockAudio, playCue, stopSpeaking } =
+    useAudio();
   const { activeSession, saveSession, clearSession } = useSession();
 
   const [game, setGame] = useState<BunkerGameState | null>(() => {
@@ -106,6 +107,12 @@ export function BunkerGame({
         title={anyOn ? 'Звук вкл' : 'Звук выкл'}
         onClick={() => {
           const next = !anyOn;
+          if (next) {
+            unlockAudio();
+            playCue('tap');
+          } else {
+            stopSpeaking();
+          }
           setSoundEnabled(next);
           setVoiceEnabled(next);
         }}
@@ -114,7 +121,16 @@ export function BunkerGame({
       </button>,
     );
     return () => setHeaderExtra(null);
-  }, [settings.soundEnabled, settings.voiceEnabled, setSoundEnabled, setVoiceEnabled, setHeaderExtra]);
+  }, [
+    settings.soundEnabled,
+    settings.voiceEnabled,
+    setSoundEnabled,
+    setVoiceEnabled,
+    setHeaderExtra,
+    unlockAudio,
+    playCue,
+    stopSpeaking,
+  ]);
 
   // Autosave active game
   useEffect(() => {

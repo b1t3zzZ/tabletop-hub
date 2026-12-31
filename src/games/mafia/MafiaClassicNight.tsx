@@ -59,7 +59,7 @@ function getSleepPhrase(role: NightStepRole): string {
 }
 
 export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) {
-  const { speakLine, playCue } = useAudio();
+  const { speakLine, playCue, unlockAudio } = useAudio();
   const alivePlayers = useMemo(() => game.players.filter((p) => p.alive), [game.players]);
 
   const [actions, setActions] = useState<ClassicNightActions>(EMPTY_ACTIONS);
@@ -69,6 +69,7 @@ export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) 
   const [silentIdx, setSilentIdx] = useState(0);
   const [checkResult, setCheckResult] = useState<string | null>(null);
   const bufferTimerRef = useRef<number | null>(null);
+  const pendingCompleteRef = useRef<ClassicNightActions | null>(null);
 
   useWakeLock(true);
 
@@ -100,6 +101,41 @@ export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) 
     actionsRef.current = actions;
   }, [actions]);
 
+  const advanceVoiceStep = useCallback(
+    (nextActions: ClassicNightActions) => {
+      clearBuffer();
+      setCheckResult(null);
+      setActions(nextActions);
+
+      if (currentStep !== 'intro') {
+        void speakLine(getSleepPhrase(currentStep), 'tap');
+      }
+
+      if (currentStep === 'intro') {
+        setStepIdx((prev) => prev + 1);
+        return;
+      }
+
+      // Brief buffer so sleep phrase finishes and players close eyes cleanly
+      setSleepingBuffer(true);
+      if (stepIdx + 1 >= sequence.length) {
+        pendingCompleteRef.current = nextActions;
+        bufferTimerRef.current = window.setTimeout(() => {
+          const finalActions = pendingCompleteRef.current ?? nextActions;
+          pendingCompleteRef.current = null;
+          onComplete(finalActions);
+        }, 1800);
+        return;
+      }
+
+      bufferTimerRef.current = window.setTimeout(() => {
+        setSleepingBuffer(false);
+        setStepIdx((prev) => prev + 1);
+      }, 2200);
+    },
+    [clearBuffer, currentStep, onComplete, sequence.length, speakLine, stepIdx],
+  );
+
   // Voice auto-host announcements on step change (once per step)
   useEffect(() => {
     if (game.config.hostMode !== 'auto_voice') return;
@@ -116,17 +152,19 @@ export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) 
     }
 
     if (!aliveNow) {
-      // Decoy pause so players can't deduce which special role died
-      void speakLine(getWakePhrase(currentStep), 'tap');
-      bufferTimerRef.current = window.setTimeout(() => {
-        void speakLine(getSleepPhrase(currentStep), 'tap');
-        if (stepIdx + 1 >= sequence.length) {
-          onComplete(actionsRef.current);
-        } else {
-          setStepIdx((prev) => prev + 1);
-        }
-      }, 2600);
-      return clearBuffer;
+      // Decoy pause so players can't deduce which special role died, without clipping wake phrase
+      let cancelled = false;
+      void speakLine(getWakePhrase(currentStep), 'tap').then(() => {
+        if (cancelled) return;
+        bufferTimerRef.current = window.setTimeout(() => {
+          if (cancelled) return;
+          advanceVoiceStep(actionsRef.current);
+        }, 1000);
+      });
+      return () => {
+        cancelled = true;
+        clearBuffer();
+      };
     }
 
     void speakLine(getWakePhrase(currentStep), 'tap');
@@ -138,37 +176,9 @@ export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) 
     isRoleAlive,
     speakLine,
     stepIdx,
-    sequence.length,
-    onComplete,
+    advanceVoiceStep,
     clearBuffer,
   ]);
-
-  const advanceVoiceStep = (nextActions: ClassicNightActions) => {
-    clearBuffer();
-    setCheckResult(null);
-    setActions(nextActions);
-
-    if (currentStep !== 'intro') {
-      void speakLine(getSleepPhrase(currentStep), 'tap');
-    }
-
-    if (stepIdx + 1 >= sequence.length) {
-      onComplete(nextActions);
-      return;
-    }
-
-    if (currentStep === 'intro') {
-      setStepIdx((prev) => prev + 1);
-      return;
-    }
-
-    // Brief 2.2s pause to let players close eyes before next role wakes
-    setSleepingBuffer(true);
-    bufferTimerRef.current = window.setTimeout(() => {
-      setSleepingBuffer(false);
-      setStepIdx((prev) => prev + 1);
-    }, 2200);
-  };
 
   // LIVE HOST CONSOLE
   if (game.config.hostMode === 'live') {
@@ -607,6 +617,12 @@ export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) 
             className="btn btn-secondary btn-compact"
             onClick={() => {
               clearBuffer();
+              const finalActions = pendingCompleteRef.current;
+              if (finalActions) {
+                pendingCompleteRef.current = null;
+                onComplete(finalActions);
+                return;
+              }
               setSleepingBuffer(false);
               setStepIdx((prev) => prev + 1);
             }}
@@ -629,7 +645,9 @@ export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) 
             type="button"
             id="voice-repeat-btn"
             className="btn btn-ghost btn-compact"
-            onClick={() => void speakLine(getWakePhrase('intro'), 'night')}
+            onClick={() => {
+              void speakLine(getWakePhrase('intro'), 'night');
+            }}
           >
             <Repeat2 size={15} />
             <span>Повторить</span>
@@ -638,7 +656,10 @@ export function MafiaClassicNight({ game, onComplete }: MafiaClassicNightProps) 
             type="button"
             id="voice-night-begin-btn"
             className="btn btn-primary btn-full"
-            onClick={() => advanceVoiceStep(actions)}
+            onClick={() => {
+              unlockAudio();
+              advanceVoiceStep(actions);
+            }}
           >
             Начать ночь
           </button>

@@ -3135,3 +3135,26 @@ html[data-theme='bunker'] .preview-kicker {
   border-top: 1px solid var(--border);
 }
 
+/* Stage 5: Compact voice narration check bar */
+.voice-check-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.25rem;
+}
+
+.voice-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.voice-status-note {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+

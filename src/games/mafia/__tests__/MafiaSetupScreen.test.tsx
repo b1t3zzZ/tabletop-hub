@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Player } from '../../../core/types.ts';
+import { AudioProvider } from '../../../engine/audioContext.tsx';
 import { getDefaultMafiaConfig } from '../mafiaEngine.ts';
 import { MafiaSetupScreen } from '../MafiaSetupScreen.tsx';
 
@@ -20,13 +21,15 @@ function Harness({ count }: { count: number }) {
   const players = makePlayers(count);
   const [config, setConfig] = useState(() => getDefaultMafiaConfig(count));
   return (
-    <MafiaSetupScreen
-      config={config}
-      activePlayers={players}
-      onChange={setConfig}
-      onOpenPlayers={vi.fn()}
-      onStart={vi.fn()}
-    />
+    <AudioProvider>
+      <MafiaSetupScreen
+        config={config}
+        activePlayers={players}
+        onChange={setConfig}
+        onOpenPlayers={vi.fn()}
+        onStart={vi.fn()}
+      />
+    </AudioProvider>
   );
 }
 
@@ -101,5 +104,30 @@ describe('MafiaSetupScreen role picker', () => {
     expect(container.querySelector('#mafia-role-on-scout')).toBeInTheDocument();
     expect(container.querySelector('#mafia-role-on-trickster')).toBeInTheDocument();
     expect(container.querySelector('#mafia-role-on-insomniac')).toBeInTheDocument();
+  });
+
+  it('shows voice check and speed cycle only in auto_voice mode', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness count={5} />);
+
+    // Default 5p is auto_voice
+    const testBtn = container.querySelector('#mafia-test-voice-btn') as HTMLButtonElement;
+    const rateBtn = container.querySelector('#mafia-voice-rate-btn') as HTMLButtonElement;
+    expect(testBtn).toBeInTheDocument();
+    expect(rateBtn.textContent).toContain('0.95');
+
+    await user.click(rateBtn);
+    expect(rateBtn.textContent).toContain('1.1');
+    await user.click(rateBtn);
+    expect(rateBtn.textContent).toContain('0.85');
+    await user.click(rateBtn);
+    expect(rateBtn.textContent).toContain('0.95');
+
+    await user.click(container.querySelector('#mafia-host-auto-silent') as HTMLButtonElement);
+    expect(container.querySelector('#mafia-test-voice-btn')).not.toBeInTheDocument();
+    expect(container.querySelector('#mafia-voice-rate-btn')).not.toBeInTheDocument();
+
+    await user.click(container.querySelector('#mafia-host-live') as HTMLButtonElement);
+    expect(container.querySelector('#mafia-test-voice-btn')).not.toBeInTheDocument();
   });
 });

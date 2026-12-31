@@ -1,23 +1,29 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
+  getVoiceStatus,
   isSpeechSupported,
   loadAudioSettings,
   playSound,
   saveAudioSettings,
   speak,
   stopSpeaking,
+  subscribeVoiceChanges,
+  unlockAudio,
 } from './audio.ts';
-import type { AudioSettings, SoundCue, SpeakResult } from './audio.ts';
+import type { AudioSettings, SoundCue, SpeakResult, VoiceStatus } from './audio.ts';
 
 interface AudioContextValue {
   settings: AudioSettings;
   speechSupported: boolean;
+  voiceStatus: VoiceStatus;
   setSoundEnabled: (enabled: boolean) => void;
   setVoiceEnabled: (enabled: boolean) => void;
   setSpeechRate: (rate: number) => void;
   playCue: (cue: SoundCue) => boolean;
   speakLine: (text: string, fallbackCue?: SoundCue) => Promise<SpeakResult>;
+  unlockAudio: () => void;
+  testVoice: () => Promise<SpeakResult>;
   stopSpeaking: () => void;
 }
 
@@ -26,10 +32,17 @@ const AudioEngineContext = createContext<AudioContextValue | null>(null);
 export function AudioProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AudioSettings>(() => loadAudioSettings());
   const speechSupported = useMemo(() => isSpeechSupported(), []);
+  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>(() => getVoiceStatus());
 
   useEffect(() => {
     saveAudioSettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    return subscribeVoiceChanges(() => {
+      setVoiceStatus(getVoiceStatus());
+    });
+  }, []);
 
   const setSoundEnabled = useCallback((enabled: boolean) => {
     setSettings((prev) => ({ ...prev, soundEnabled: enabled }));
@@ -61,25 +74,44 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     [settings.speechRate, settings.voiceEnabled, settings.soundEnabled],
   );
 
+  const testVoice = useCallback((): Promise<SpeakResult> => {
+    setSettings((prev) =>
+      prev.soundEnabled && prev.voiceEnabled
+        ? prev
+        : { ...prev, soundEnabled: true, voiceEnabled: true },
+    );
+    return speak('Город засыпает. Голосовой ведущий готов.', {
+      rate: settings.speechRate,
+      voiceEnabled: true,
+      soundEnabled: true,
+      fallbackCue: 'night',
+    });
+  }, [settings.speechRate]);
+
   const value = useMemo<AudioContextValue>(
     () => ({
       settings,
       speechSupported,
+      voiceStatus,
       setSoundEnabled,
       setVoiceEnabled,
       setSpeechRate,
       playCue,
       speakLine,
+      unlockAudio,
+      testVoice,
       stopSpeaking,
     }),
     [
       settings,
       speechSupported,
+      voiceStatus,
       setSoundEnabled,
       setVoiceEnabled,
       setSpeechRate,
       playCue,
       speakLine,
+      testVoice,
     ],
   );
 

@@ -460,6 +460,21 @@ export function applyOneNightTricksterSwap(
   };
 }
 
+export function resolveOneNightSilentSwaps(
+  game: MafiaGameState,
+  scoutSwap: { scoutId: string; targetId: string } | null,
+  tricksterSwap: { firstId: string; secondId: string } | null,
+): MafiaGameState {
+  let next = game;
+  if (scoutSwap) {
+    next = applyOneNightScoutSwap(next, scoutSwap.scoutId, scoutSwap.targetId).state;
+  }
+  if (tricksterSwap) {
+    next = applyOneNightTricksterSwap(next, tricksterSwap.firstId, tricksterSwap.secondId);
+  }
+  return next;
+}
+
 export function resolveOneNightVote(
   state: MafiaGameState,
   eliminatedId: string | null,

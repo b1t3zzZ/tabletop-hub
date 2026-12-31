@@ -11,6 +11,7 @@ import {
   getSheriffCheckResult,
   resolveClassicDayElimination,
   resolveClassicNight,
+  resolveOneNightSilentSwaps,
   resolveOneNightVote,
   startNextClassicNight,
   validateMafiaConfig,
@@ -170,5 +171,31 @@ describe('mafiaEngine', () => {
     };
     expect(resolveOneNightVote(noMafiaState, null).winner).toBe('town_no_mafia');
     expect(resolveOneNightVote(noMafiaState, 'p1').winner).toBe('mafia');
+  });
+
+  it('applies One Night silent swaps canonically (Scout before Trickster)', () => {
+    const p4 = makePlayers(4);
+    const config = {
+      ...getDefaultMafiaConfig(4),
+      variant: 'one_night' as const,
+      oneNightMafiaCount: 1,
+      includeOneNightSheriff: true,
+      includeScout: true,
+      includeTrickster: true,
+      includeInsomniac: false,
+    };
+    const game = createMafiaGame(config, p4, identityShuffle);
+    // p1=mafia, p2=sheriff, p3=scout, p4=trickster
+    // Scout (p3) swaps with p1 -> p3 gets mafia, p1 gets scout.
+    // Then Trickster swaps p3 and p2 -> p2 gets mafia (NOT scout!), p3 gets sheriff.
+    const resolved = resolveOneNightSilentSwaps(
+      game,
+      { scoutId: 'p3', targetId: 'p1' },
+      { firstId: 'p3', secondId: 'p2' },
+    );
+    expect(resolved.players.find((p) => p.id === 'p1')?.currentRole).toBe('scout');
+    expect(resolved.players.find((p) => p.id === 'p2')?.currentRole).toBe('mafia');
+    expect(resolved.players.find((p) => p.id === 'p3')?.currentRole).toBe('sheriff');
+    expect(resolved.players.find((p) => p.id === 'p4')?.currentRole).toBe('trickster');
   });
 });
