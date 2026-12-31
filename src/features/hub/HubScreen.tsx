@@ -1,0 +1,163 @@
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Info,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import { getInitials } from '../../core/storage.ts';
+import type { GameDefinition, Player } from '../../core/types.ts';
+import { evaluatePlayerReadiness, GAME_REGISTRY } from '../../games/registry.ts';
+
+interface HubScreenProps {
+  activePlayers: Player[];
+  currentTurnPlayer: Player | null;
+  currentTurnRound: number;
+  onOpenPlayers: () => void;
+  onOpenTurnOrder: () => void;
+  onSelectGame: (game: GameDefinition) => void;
+}
+
+export function HubScreen({
+  activePlayers,
+  currentTurnPlayer,
+  currentTurnRound,
+  onOpenPlayers,
+  onOpenTurnOrder,
+  onSelectGame,
+}: HubScreenProps) {
+  return (
+    <div className="screen-stack">
+      <section className="screen-intro">
+        <h1>Вечерний стол</h1>
+        <p className="screen-subtitle">
+          Один телефон для всей компании — без интернета, рекламы и лишней суеты.
+        </p>
+      </section>
+
+      <section className="surface-card company-strip" aria-label="Участники за столом">
+        <div className="company-strip-head">
+          <span className="company-strip-label">
+            За столом сегодня · {activePlayers.length}
+          </span>
+          <button
+            type="button"
+            id="hub-edit-players-btn"
+            className="text-link-btn"
+            onClick={onOpenPlayers}
+          >
+            {activePlayers.length > 0 ? 'Изменить' : 'Добавить'}
+          </button>
+        </div>
+
+        {activePlayers.length === 0 ? (
+          <p className="screen-subtitle">
+            Добавьте имена участников, чтобы сразу проверять готовность игр и запускать очередь хода.
+          </p>
+        ) : (
+          <div className="avatar-row">
+            {activePlayers.map((player) => (
+              <span key={player.id} className="avatar-pill">
+                <span
+                  className="avatar-circle"
+                  style={{ backgroundColor: player.color }}
+                  aria-hidden="true"
+                >
+                  {getInitials(player.name)}
+                </span>
+                <span className="avatar-pill-name">{player.name}</span>
+              </span>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {currentTurnPlayer && (
+        <button
+          type="button"
+          id="hub-turn-shortcut"
+          className="turn-shortcut"
+          onClick={onOpenTurnOrder}
+        >
+          <div className="turn-shortcut-copy">
+            <span className="turn-shortcut-eyebrow">
+              Активная очередь · Раунд {currentTurnRound}
+            </span>
+            <span className="turn-shortcut-name">
+              Сейчас ходит: {currentTurnPlayer.name}
+            </span>
+          </div>
+          <ArrowRight size={20} aria-hidden="true" />
+        </button>
+      )}
+
+      <section className="games-list" aria-label="Выбор игры">
+        {GAME_REGISTRY.map((game) => {
+          const readiness = evaluatePlayerReadiness(game, activePlayers.length);
+          const ReadinessIcon =
+            readiness.status === 'optimal'
+              ? CheckCircle2
+              : readiness.status === 'too_few'
+                ? AlertCircle
+                : Info;
+
+          return (
+            <button
+              key={game.id}
+              type="button"
+              id={`game-card-${game.id}`}
+              className={`game-card game-card-${game.id}`}
+              onClick={() => onSelectGame(game)}
+            >
+              <div className="game-card-top">
+                <div className="game-card-title-group">
+                  <span className="game-card-title">{game.title}</span>
+                  <span className="game-card-subtitle">{game.subtitle}</span>
+                </div>
+                {game.stageLabel && (
+                  <span className="game-stage-tag">{game.stageLabel}</span>
+                )}
+              </div>
+
+              <p className="game-card-desc">{game.description}</p>
+
+              <div className="game-card-meta">
+                <span className="game-card-meta-item">
+                  <Users size={15} aria-hidden="true" />
+                  <span>
+                    {game.minPlayers}–{game.recommendedMaxPlayers}+ чел.
+                  </span>
+                </span>
+                <span className="game-card-meta-item">
+                  <Clock size={15} aria-hidden="true" />
+                  <span>{game.durationLabel}</span>
+                </span>
+              </div>
+
+              <div className="game-card-foot">
+                <span className={`readiness-text readiness-${readiness.status}`}>
+                  <ReadinessIcon size={16} aria-hidden="true" />
+                  <span>{readiness.label}</span>
+                </span>
+                <span className="game-card-arrow">
+                  <span>Открыть</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+      <section className="surface-subtle future-games-note" aria-label="Планы развития">
+        <Sparkles size={18} aria-hidden="true" style={{ color: 'var(--accent)', flexShrink: 0, marginTop: '0.1rem' }} />
+        <p>
+          Платформа модульная: после «Мафии» и «Бункера» сюда легко добавятся «Шпион»,
+          «Фальшивый художник», «Контакт» и другие семейные игры.
+        </p>
+      </section>
+    </div>
+  );
+}
