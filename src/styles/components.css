@@ -3157,4 +3157,188 @@ html[data-theme='bunker'] .preview-kicker {
   color: var(--accent);
 }
 
+/* Spy Hub card & screens */
+.game-card-spy {
+  background: linear-gradient(155deg, #1b2430 0%, #161b23 58%, #181c22 100%);
+  border-color: rgba(94, 148, 184, 0.28);
+}
 
+.game-card-spy::before {
+  background: radial-gradient(circle at 95% 8%, rgba(94, 148, 184, 0.17), transparent 54%),
+    radial-gradient(circle at 4% 100%, rgba(224, 159, 76, 0.14), transparent 56%);
+}
+
+.game-card-spy .game-card-title {
+  font-family: var(--font-body);
+  letter-spacing: -0.02em;
+  color: #edf2f7;
+}
+
+.game-card-spy .game-card-arrow {
+  color: #e8b062;
+}
+
+.spy-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.spy-pack-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-height: 3.1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  text-align: left;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.spy-pack-btn-active {
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+}
+
+.spy-pack-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.spy-starter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem var(--space-4);
+  border-color: color-mix(in srgb, var(--secondary) 36%, transparent);
+}
+
+.spy-starter-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.spy-main-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.spy-loc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.spy-loc-chip {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.38rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: break-word;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+
+html[data-text-size='large'] .spy-loc-chip {
+  font-size: 0.72rem;
+}
+
+.spy-loc-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+}
+
+.spy-loc-crossed {
+  opacity: 0.38;
+  text-decoration: line-through;
+  background: transparent;
+}
+
+.spy-loc-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.spy-card-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.7rem;
+  padding: var(--space-4) var(--space-2);
+}
+
+.spy-card-spy {
+  border-radius: var(--radius-md);
+  background: rgba(158, 59, 67, 0.08);
+  border: 1px solid rgba(158, 59, 67, 0.28);
+  padding: var(--space-5) var(--space-3);
+}
+
+.spy-card-title {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.spy-role-pill {
+  font-size: 0.84rem;
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  background: var(--accent-soft);
+}
+
+.spy-location-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: var(--space-4);
+  border-color: color-mix(in srgb, var(--secondary) 40%, transparent);
+}
+
+.spy-location-hero-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.spy-guess-stack {
+  padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+}
+
+.spy-sticky-confirm {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-max-width);
+  z-index: 20;
+  padding: 0.65rem var(--space-4) calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}

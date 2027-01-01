@@ -16,7 +16,7 @@ export interface SavedGameSession<T = unknown> {
 }
 
 function isValidThemeId(value: unknown): value is ThemeId {
-  return value === 'hub' || value === 'mafia' || value === 'bunker';
+  return value === 'hub' || value === 'mafia' || value === 'bunker' || value === 'spy';
 }
 
 export function isValidSavedSession(value: unknown): value is SavedGameSession | null {

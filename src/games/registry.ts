@@ -1,8 +1,9 @@
 import type { GameDefinition, PlayerReadiness } from '../core/types.ts';
 import { BUNKER_GAME } from './bunker/meta.ts';
 import { MAFIA_GAME } from './mafia/meta.ts';
+import { SPY_GAME } from './spy/meta.ts';
 
-export const GAME_REGISTRY: GameDefinition[] = [MAFIA_GAME, BUNKER_GAME];
+export const GAME_REGISTRY: GameDefinition[] = [MAFIA_GAME, BUNKER_GAME, SPY_GAME];
 
 export function getGameById(id: string): GameDefinition | undefined {
   return GAME_REGISTRY.find((game) => game.id === id);

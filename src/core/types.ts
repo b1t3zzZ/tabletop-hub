@@ -1,4 +1,4 @@
-export type ThemeId = 'hub' | 'mafia' | 'bunker';
+export type ThemeId = 'hub' | 'mafia' | 'bunker' | 'spy';
 
 export type AppRoute = 'hub' | 'players' | 'turnOrder' | 'game';
 

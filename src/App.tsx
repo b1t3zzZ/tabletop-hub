@@ -13,6 +13,8 @@ import { BUNKER_GAME } from './games/bunker/meta.ts';
 import { BUNKER_SESSION_ID, BunkerGame } from './games/bunker/BunkerGame.tsx';
 import { MAFIA_GAME } from './games/mafia/meta.ts';
 import { MAFIA_SESSION_ID, MafiaGame } from './games/mafia/MafiaGame.tsx';
+import { SPY_GAME } from './games/spy/meta.ts';
+import { SPY_SESSION_ID, SpyGame } from './games/spy/SpyGame.tsx';
 import { AppShell } from './shared/components/AppShell.tsx';
 import { ToastProvider, useToast } from './shared/components/Toast.tsx';
 import { PlayersProvider, usePlayers } from './stores/playersStore.tsx';
@@ -75,6 +77,10 @@ function AppContent() {
         handleSelectGame(BUNKER_GAME);
         return;
       }
+      if (session.gameId === SPY_SESSION_ID) {
+        handleSelectGame(SPY_GAME);
+        return;
+      }
       handleNavigate('hub');
     },
     [handleSelectGame, handleNavigate],
@@ -135,10 +141,20 @@ function AppContent() {
         />
       )}
 
+      {route === 'game' && selectedGame?.id === 'spy' && (
+        <SpyGame
+          activePlayers={activePlayers}
+          onOpenPlayers={() => handleNavigate('players')}
+          onExit={() => handleNavigate('hub')}
+          setHeaderExtra={setHeaderExtra}
+        />
+      )}
+
       {route === 'game' &&
         selectedGame &&
         selectedGame.id !== 'mafia' &&
-        selectedGame.id !== 'bunker' && (
+        selectedGame.id !== 'bunker' &&
+        selectedGame.id !== 'spy' && (
           <GamePreviewScreen
             game={selectedGame}
             activePlayerCount={activePlayers.length}

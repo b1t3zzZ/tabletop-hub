@@ -103,3 +103,25 @@ html[data-theme='bunker'] {
   --secondary: #4d9e93;
   --secondary-soft: rgba(77, 158, 147, 0.18);
 }
+
+html[data-theme='spy'] {
+  --font-display: var(--font-body);
+  --bg: #12161c;
+  --bg-ambient: radial-gradient(ellipse 95% 46% at 50% -12%, rgba(94, 148, 184, 0.15), transparent 74%);
+  --bg-vignette: radial-gradient(ellipse 105% 65% at 88% 112%, rgba(224, 159, 76, 0.12), transparent 70%);
+  --surface: #1a2029;
+  --surface-raised: #232b36;
+  --surface-soft: rgba(235, 240, 246, 0.045);
+  --border: rgba(235, 240, 246, 0.1);
+  --border-strong: rgba(94, 148, 184, 0.34);
+  --text: #edf2f7;
+  --text-muted: #9eaab8;
+  --text-subtle: #768494;
+  --accent: #e09f4c;
+  --accent-hover: #eaaf63;
+  --accent-soft: rgba(224, 159, 76, 0.15);
+  --accent-ink: #13161b;
+  --secondary: #5e94b8;
+  --secondary-soft: rgba(94, 148, 184, 0.18);
+}
+

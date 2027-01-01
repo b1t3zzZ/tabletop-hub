@@ -7,6 +7,7 @@ const THEME_META_COLOR: Record<ThemeId, string> = {
   hub: '#171614',
   mafia: '#121316',
   bunker: '#141917',
+  spy: '#12161c',
 };
 
 interface ThemeContextValue {

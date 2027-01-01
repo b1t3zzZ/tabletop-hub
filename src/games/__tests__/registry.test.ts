@@ -4,10 +4,11 @@ import { MAFIA_GAME } from '../mafia/meta.ts';
 import { evaluatePlayerReadiness, GAME_REGISTRY, getGameById } from '../registry.ts';
 
 describe('game registry and readiness', () => {
-  it('registers Mafia (ready) and Bunker (ready) with unique IDs', () => {
-    expect(GAME_REGISTRY.map((g) => g.id)).toEqual(['mafia', 'bunker']);
+  it('registers Mafia, Bunker, and Spy (all ready) with unique IDs', () => {
+    expect(GAME_REGISTRY.map((g) => g.id)).toEqual(['mafia', 'bunker', 'spy']);
     expect(getGameById('mafia')?.status).toBe('ready');
     expect(getGameById('bunker')?.status).toBe('ready');
+    expect(getGameById('spy')?.status).toBe('ready');
     expect(getGameById('unknown')).toBeUndefined();
   });
 
